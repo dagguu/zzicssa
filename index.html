@@ -129,6 +129,15 @@ h2{margin:0;font-size:15px;font-weight:700}
 .mk b{color:var(--blueText);font-size:15px}.mk small{font-size:12px;color:var(--mute)}
 .mlink{flex-direction:row;align-items:center;min-height:44px;color:var(--blueText);font-weight:700;font-size:13px;text-decoration:none}
 .mi.done .nm>span{text-decoration:line-through;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:0;border-radius:999px;min-height:40px;padding:0 14px;background:var(--bg);color:var(--sub);font-size:14px;font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--btn);color:#fff}
+.persum{margin-top:14px}.persum small{display:block;font-size:13px;color:var(--sub)}
+.persum b{display:block;font-size:clamp(26px,8vw,32px);font-weight:800;letter-spacing:-.8px;white-space:nowrap}
+.mrow{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.mrow span{width:44px;color:var(--sub);flex:none}.mrow .t{flex:1;height:12px;border-radius:6px;background:var(--bg)}
+.mrow .t div{height:12px;border-radius:6px;background:var(--blue);min-width:2px}.mrow b{width:84px;text-align:right;white-space:nowrap;flex:none}
+.mrow.cur span,.mrow.cur b{color:var(--blueText);font-weight:800}
 .sumrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sumrow small{display:block;font-size:13px;color:var(--sub)}.sumrow b{font-size:clamp(22px,6.5vw,26px);font-weight:800;letter-spacing:-.5px;white-space:nowrap}
 .saveline{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--blueText)}
@@ -218,6 +227,11 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <section class="view" id="vBook" hidden>
 <div style="padding:4px 20px 12px"><h1 style="margin:0;font-size:22px;font-weight:800">가계부</h1><p style="margin:2px 0 0;font-size:13px;color:var(--sub)" id="bDate"></p></div>
 <div class="card"><div class="sumrow"><div><small>오늘 쓴 돈</small><b id="bToday"></b></div><div><small>이번 달</small><b id="bMonth"></b></div></div><p class="hint" id="bHint" style="text-align:left;margin-top:8px" hidden></p><p class="saveline" id="bSave"></p></div>
+<div class="card">
+<div class="chips" id="bPer"><button type="button" data-per="m0">이번 달</button><button type="button" data-per="m1">지난 달</button><button type="button" data-per="m3">최근 3개월</button><button type="button" data-per="y1">최근 1년</button></div>
+<div class="persum"><small id="bPerLabel"></small><b id="bPerTotal"></b><small id="bPerCnt"></small></div>
+<div id="bChart"></div>
+</div>
 <div class="card scan">
 <div class="two">
 <label class="camBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>영수증 찍기<input type="file" id="rcam" accept="image/*" capture="environment"></label>
@@ -386,6 +400,13 @@ $('mForm').addEventListener('submit',e=>{e.preventDefault();const v=$('mIn').val
 $('mList').addEventListener('click',e=>{const d=e.target.closest('[data-mdel]');if(d){memo=memo.filter(x=>x.id!==+d.dataset.mdel);saveMemo();renderMemo();return;}const o=e.target.closest('[data-mopen]');if(o){cur=P.find(p=>p.no===o.dataset.mopen);if(cur){renderDetail();show('detail');}}});
 $('mList').addEventListener('change',e=>{const c=e.target.closest('[data-mchk]');if(!c)return;const x=memo.find(y=>y.id===+c.dataset.mchk);if(x){x.done=c.checked;saveMemo();renderMemo();}});
 $('mClear').onclick=()=>{memo=memo.filter(x=>!x.done);saveMemo();renderMemo();};
+let bPer='m0';
+function perRange(per){const n=new Date(),y=n.getFullYear(),m=n.getMonth();const f=(yy,mm)=>ymd(new Date(yy,mm,1));
+if(per==='m1')return{from:f(y,m-1),to:ymd(new Date(y,m,0)),label:'지난 달',months:1};
+if(per==='m3')return{from:f(y,m-2),to:ymd(n),label:'최근 3개월',months:3};
+if(per==='y1')return{from:f(y,m-11),to:ymd(n),label:'최근 1년',months:12};
+return{from:f(y,m),to:ymd(n),label:'이번 달',months:1};}
+document.querySelectorAll('#bPer button').forEach(b=>b.onclick=()=>{bPer=b.dataset.per;renderBook();});
 function renderBook(){
 const today=ymd(Date.now()),mon=today.slice(0,7),done=book.filter(r=>r.status==='done'),on=online();
 const pc=book.filter(r=>r.status!=='done').length;
@@ -398,13 +419,20 @@ if(done.length&&!tSum&&latest)hints.push(`합계는 영수증에 찍힌 날짜�
 $('bHint').hidden=!hints.length;$('bHint').textContent=hints.join(' ');
 $('bToday').textContent=won(done.filter(r=>r.date===today).reduce((a,r)=>a+num(r.total),0));
 $('bMonth').textContent=won(done.filter(r=>String(r.date).startsWith(mon)).reduce((a,r)=>a+num(r.total),0));
-let ms=0;done.filter(r=>String(r.date).startsWith(mon)).forEach(r=>(r.items||[]).forEach(it=>{const x=missed(it);if(x)ms+=x.m;}));
-$('bSave').textContent=ms>0?`이번 달 영수증 중 쿠팡이 더 쌌던 상품이 있어요. ${won(ms)} 아낄 수 있었어요.`:'영수증을 기록하면 쿠팡이 더 쌌던 상품을 찾아드려요.';
-const list=book.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||b.t-a.t);
+const R=perRange(bPer),inR=r=>String(r.date)>=R.from&&String(r.date)<=R.to,pd=done.filter(inR);
+document.querySelectorAll('#bPer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===bPer));
+const pTot=pd.reduce((a,r)=>a+num(r.total),0);
+$('bPerLabel').textContent=`${R.label} 쓴 돈 (${kday(R.from)} ~ ${kday(R.to)})`;$('bPerTotal').textContent=won(pTot);
+$('bPerCnt').textContent=pd.length?`영수증 ${pd.length}장`+(R.months>1?` · 한 달 평균 ${won(pTot/R.months)}`:''):'이 기간에 기록한 영수증이 없어요';
+if(R.months>1){const n=new Date(),rows=[];for(let k=R.months-1;k>=0;k--){const d=new Date(n.getFullYear(),n.getMonth()-k,1),key=ymd(d).slice(0,7);rows.push({lab:(d.getMonth()+1)+'월',key,v:done.filter(r=>String(r.date).startsWith(key)).reduce((a,r)=>a+num(r.total),0)});}
+const mx=Math.max(1,...rows.map(r=>r.v));$('bChart').innerHTML=rows.map(r=>`<div class="mrow${r.key===mon?' cur':''}"><span>${r.lab}</span><div class="t"><div style="width:${(r.v/mx*100).toFixed(1)}%"></div></div><b>${won(r.v)}</b></div>`).join('');}else $('bChart').innerHTML='';
+let ms=0;pd.forEach(r=>(r.items||[]).forEach(it=>{const x=missed(it);if(x)ms+=x.m;}));
+$('bSave').textContent=ms>0?`${R.label} 영수증 중 쿠팡이 더 쌌던 상품이 있어요. ${won(ms)} 아낄 수 있었어요.`:'영수증을 기록하면 쿠팡이 더 쌌던 상품을 찾아드려요.';
+const list=book.filter(r=>r.status!=='done'||inR(r)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||b.t-a.t);
 $('bList').innerHTML=list.length?list.map(r=>{
 if(r.status!=='done')return `<div class="card rc"><div class="rch"><span style="display:flex;gap:12px;align-items:center"><img class="pthumb" src="${r.img}" alt="저장해 둔 영수증 사진"><span><b>읽기 대기 중인 영수증</b><small>${on?'지금 읽을 수 있어요':'인터넷이 되는 곳에서 읽을 수 있어요'}</small></span></span><span style="display:flex;gap:4px;align-items:center;flex:none">${on?`<button class="btn p chk" type="button" data-rread="${r.id}">지금 읽기</button>`:''}<button class="rm" type="button" data-rdel="${r.id}">삭제</button></span></div></div>`;
 let rm=0;const rows=(r.items||[]).map(it=>{const x=missed(it);if(x)rm+=x.m;return `<div class="ri"><span>${esc(it.name)}${num(it.qty)>1?` <small>× ${num(it.qty)}</small>`:''}${x?`<br><span class="tag">쿠팡이 ${won(x.m)} 더 쌌어요</span>`:''}</span><b>${won(num(it.price))}</b></div>`;}).join('');
-return `<div class="card rc"><div class="rch"><span><b>${esc(r.store||'마트')}</b><small>${kday(r.date)} · ${(r.items||[]).length}개 품목</small></span><b class="rt">${won(num(r.total))}</b></div>${rows}${num(r.discount)?`<div class="ri"><span>할인</span><b>-${won(num(r.discount))}</b></div>`:''}${rm?`<p class="saveline" style="margin:8px 0 0">이 영수증에서 쿠팡으로 샀다면 ${won(rm)} 아낄 수 있었어요.</p>`:''}<div style="text-align:right"><button class="rm" type="button" data-rdel="${r.id}">삭제</button></div></div>`;}).join(''):'<p class="empty">아직 기록한 영수증이 없어요. 오늘 장 본 영수증을 찍어보세요.</p>';}
+return `<div class="card rc"><div class="rch"><span><b>${esc(r.store||'마트')}</b><small>${kday(r.date)} · ${(r.items||[]).length}개 품목</small></span><b class="rt">${won(num(r.total))}</b></div>${rows}${num(r.discount)?`<div class="ri"><span>할인</span><b>-${won(num(r.discount))}</b></div>`:''}${rm?`<p class="saveline" style="margin:8px 0 0">이 영수증에서 쿠팡으로 샀다면 ${won(rm)} 아낄 수 있었어요.</p>`:''}<div style="text-align:right"><button class="rm" type="button" data-rdel="${r.id}">삭제</button></div></div>`;}).join(''):(done.length?'<p class="empty">이 기간에는 기록한 영수증이 없어요.</p>':'<p class="empty">아직 기록한 영수증이 없어요. 오늘 장 본 영수증을 찍어보세요.</p>');}
 async function readReceipt(f,pid){
 bStat('2초만 기다려주세요. AI가 영수증을 읽고 있어요…');
 if(online()&&!sampleP&&window.claude&&claude.use){try{sampleP=await withTimeout(claude.use('sample'),6000);}catch(e){sampleP=null;}}
