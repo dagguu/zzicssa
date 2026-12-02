@@ -217,6 +217,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <div style="padding:4px 20px 12px"><h1 style="margin:0;font-size:22px;font-weight:800">장보기 메모</h1><p style="margin:2px 0 0;font-size:13px;color:var(--sub)">마트 가기 전에 살 것을 적어두세요</p></div>
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>사야 할 것</h2><small id="mCount" style="font-size:12px;color:var(--mute)"></small></div>
+<p class="hint" id="mWarn" style="text-align:left;color:light-dark(#D22030,#FF8A8A);font-weight:700;margin-top:8px" hidden>이 화면에서는 메모가 저장되지 않아요. 개인정보 보호(시크릿) 모드이거나 Claude 미리보기에서는 창을 닫으면 지워질 수 있어요. zzicssa.com을 사파리·크롬 일반 모드로 열어주세요.</p>
 <form id="mForm" class="mform"><input id="mIn" type="text" placeholder="예: 우유, 물티슈, 견과류" aria-label="사야 할 것 추가" maxlength="60" autocomplete="off"><button class="btn p" type="submit">추가</button></form>
 <div id="mList"></div>
 <p class="saveline" id="mSum" hidden></p>
@@ -384,7 +385,9 @@ const bStat=t=>{$('bStatus').textContent=t;};
 function missed(it){const p=matchAI({name:it.name},null);if(!p)return null;const q=num(it.qty)||1,pay=num(it.price);const m=pay-p.k*q;return m>0?{p,m}:null;}
 let memo=[];try{memo=JSON.parse(localStorage.getItem('coco-memo')||'[]').filter(x=>x&&x.id&&typeof x.name==='string');}catch(e){memo=[];}
 const saveMemo=()=>{try{localStorage.setItem('coco-memo',JSON.stringify(memo));}catch(e){}};
+const canStore=(()=>{try{localStorage.setItem('_zt','1');const ok=localStorage.getItem('_zt')==='1';localStorage.removeItem('_zt');return ok;}catch(e){return false;}})();
 function renderMemo(){
+$('mWarn').hidden=canStore;
 const left=memo.filter(x=>!x.done).length;
 $('mCount').textContent=memo.length?`${memo.length}개 중 ${left}개 남음`:'';
 let known=0,sum=0;
