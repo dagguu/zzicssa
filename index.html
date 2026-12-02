@@ -62,6 +62,16 @@ header{display:flex;justify-content:space-between;align-items:center;padding:20p
 .two{display:flex;gap:8px}.two .camBtn{flex:1}
 .camBtn.alt{background:var(--soft);color:var(--blueText)}
 .hint{margin:0;font-size:12px;color:var(--mute);text-align:center}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.side{border-radius:16px;background:var(--card);padding:16px 10px;text-align:center;border:2px solid var(--line)}
+.side small{display:block;font-size:13px;font-weight:700;color:var(--sub)}
+.side b{display:block;margin-top:4px;font-size:clamp(20px,6vw,26px);font-weight:800;white-space:nowrap;letter-spacing:-.5px}
+.side b.q{color:var(--mute)}
+.side.win{background:var(--soft);border-color:var(--blue)}.side.win b{color:var(--blueText)}
+.badge{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:#fff;background:var(--btn);padding:4px 10px;border-radius:999px}
+.vline{margin:0 0 8px;font-size:17px;font-weight:800;text-align:center}
+.btn.big{flex:none;width:100%;height:58px;font-size:17px;gap:4px}
+.res .mform{margin:10px 0 2px}
 .res{display:flex;flex-direction:column;gap:4px;background:var(--bg);border-radius:14px;padding:14px 16px}
 .res b{font-size:16px}.res .rp{font-size:22px;font-weight:800;white-space:nowrap}
 .res small{font-size:12px;color:var(--mute)}.res .warn{color:light-dark(#D22030,#FF8A8A);font-weight:700}
@@ -172,7 +182,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <section class="view" id="vDetail" hidden>
 <button class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</button>
 <div style="padding:0 20px 10px"><small style="font-size:12px;color:var(--mute)" id="dNo"></small><h1 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.5px" id="dName"></h1></div>
-<div class="card"><p class="big" id="dVerdict"></p><p style="margin:6px 0 0;font-size:13px;color:var(--sub)" id="dSub"></p></div>
+<div class="card"><div id="dVs"></div><p class="big" id="dVerdict"></p><p style="margin:6px 0 0;font-size:13px;color:var(--sub)" id="dSub"></p></div>
 <div class="card"><h2 id="dUnitTitle"></h2><div id="dBars"></div></div>
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>쿠팡 가격 변화 · 3개월</h2><span class="tag" id="dLow"></span></div>
@@ -273,7 +283,7 @@ const p=cur,d=diff(p),on=online();
 const uc=p.c/p.q*p.per,uk=p.k/p.q*p.per,mx=Math.max(uc,uk);
 $('dNo').textContent='상품번호 '+p.no;$('dName').textContent=p.name;
 const pct=Math.round(Math.abs(d)/Math.max(p.c,p.k)*100);
-$('dVerdict').innerHTML=d>0?`쿠팡이 <em>${won(d)}</em> 더 싸요`:d<0?`${st(p)}가 <em>${won(-d)}</em> 더 싸요`:'두 곳 가격이 같아요';
+$('dVs').innerHTML=vsHTML(st(p),p.c,p.k);$('dVerdict').innerHTML=d>0?`쿠팡이 <em>${won(d)}</em> 더 싸요`:d<0?`${st(p)}가 <em>${won(-d)}</em> 더 싸요`:'두 곳 가격이 같아요';
 $('dSub').textContent=(d?pct+'% 저렴 · ':'')+`쿠팡 ${won(p.k)} / ${st(p)} ${won(p.c)}`;
 $('dUnitTitle').textContent=p.u+'당 가격';
 const bar=(l,v,col,bold)=>`<div class="bar"><span>${l}</span><div class="t"><div style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></div></div><span${bold?' style="color:var(--blueText)"':''}>${won(v)}</span></div>`;
@@ -443,10 +453,17 @@ const price=a&&num(a.price_for_everyone)||p.c;let note=a?'가격표에서 읽은
 if(a&&a.discount_condition&&num(a.final_price)&&num(a.final_price)!==price)note+=` ${a.discount_condition} 적용 시 ${won(num(a.final_price))}이에요.`;
 if(a&&ended(a.event_period))note+=' 행사 기간이 끝났을 수 있어요.';
 cur=Object.assign({},p,{c:price,note});renderDetail();show('detail');}
+let userK={};try{userK=JSON.parse(localStorage.getItem('coco-userk')||'{}')||{};}catch(e){userK={};}
+const saveUserK=()=>{try{localStorage.setItem('coco-userk',JSON.stringify(userK));}catch(e){}};
+function vsHTML(store,m,k){const both=m>0&&k>0,mw=both&&m<k,kw=both&&k<m;
+return `<div class="vs"><div class="side${mw?' win':''}"><small>${esc(store)}</small><b${m?'':' class="q"'}>${m?won(m):'?'}</b>${mw?'<span class="badge">여기가 더 싸요!</span>':''}</div><div class="side${kw?' win':''}"><small>쿠팡</small><b${k?'':' class="q"'}>${k?won(k):'?'}</b>${kw?'<span class="badge">여기가 더 싸요!</span>':''}</div></div>`;}
+function vsLine(store,m,k){if(!(m>0&&k>0))return k?'':'쿠팡 가격을 확인하면 어디가 더 싼지 바로 알려드려요';const d=m-k;return d>0?`쿠팡이 ${won(d)} 더 싸요!`:d<0?`${store}가 ${won(-d)} 더 싸요!`:'두 곳 가격이 같아요';}
 function renderScanResult(a){
-const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price);
-$('scanResult').innerHTML=`<div class="res"><small>${esc(a.store||'마트')} 가격표에서 읽었어요</small><b>${esc(a.name)}</b><span class="rp">${price?won(price):'가격을 읽지 못했어요'}</span>${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}<p>아직 이 상품의 쿠팡 가격 데이터가 없어요.</p>${online()?`<a class="btn p" href="https://www.coupang.com/np/search?q=${encodeURIComponent(a.name)}" target="_blank" rel="noopener">쿠팡에서 검색하기</a>`:''}</div>`;
-$('scanResult').hidden=false;}
+const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price),store=String(a.store||'마트'),key=norm(a.name),uk=num(userK[key]);
+const link=`https://www.coupang.com/np/search?q=${encodeURIComponent(a.name)}`;
+$('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk)}<p class="vline">${esc(vsLine(store,price,uk))}</p>${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p big" href="${link}" target="_blank" rel="noopener">쿠팡에서 보기${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="${uk?'쿠팡 가격 고치기':'쿠팡에서 본 가격 입력 (예: 59900)'}" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${uk?'수정':'비교'}</button></form><small>${uk?'입력한 쿠팡 가격으로 비교했어요. 이 기기에 저장돼서 다음에도 보여요.':'쿠팡에서 가격을 보고 입력하면 바로 비교해 드려요.'}</small></div>`;
+$('scanResult').hidden=false;
+$('kForm').onsubmit=e=>{e.preventDefault();const v=num($('kIn').value);if(!v)return;userK[key]=v;saveUserK();renderScanResult(a);};}
 const toData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(b);});
 const dataToBlob=d=>{const i=d.indexOf(',');const m=(d.slice(0,i).match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(d.slice(i+1));const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:m});};
 function removePend(id){pend=pend.filter(x=>x.id!==id);savePend();renderList();}
