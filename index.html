@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>찍싸 - AI 최저가 비교앱 | 코스트코·트레이더스 vs 쿠팡 가격비교</title>
-<meta name="description" content="코스트코·트레이더스 가격표를 찍으면 쿠팡과 비교해 어디가 더 싼지 알려줘요. 100g당 단가 비교, 쿠팡 가격 그래프, 최저가 알림, 영수증 가계부까지.">
-<meta name="keywords" content="찍싸, 코스트코 가격비교, 트레이더스 가격비교, 쿠팡 최저가, 코스트코 쿠팡 비교, 장보기 가계부, 최저가 알림">
+<title>마트찍싸 - AI 최저가 비교앱 | 코스트코·트레이더스 vs 쿠팡 가격비교</title>
+<meta name="description" content="마트찍싸 | 코스트코·트레이더스 가격표를 찍으면 쿠팡과 비교해 어디가 더 싼지 알려줘요. 100g당 단가 비교, 쿠팡 가격 그래프, 최저가 알림, 영수증 가계부까지.">
+<meta name="keywords" content="마트찍싸, 찍싸앱, 2026코스트코, 코스트코 가격비교, 트레이더스 가격비교, 쿠팡 최저가, 코스트코 쿠팡 비교, 장보기 가계부, 최저가 알림">
 <link rel="canonical" href="https://zzicssa.com/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="찍싸">
-<meta property="og:title" content="찍싸 - 가격표 찍으면 어디가 싼지 알려줘요">
+<meta property="og:site_name" content="마트찍싸">
+<meta property="og:title" content="마트찍싸 - 가격표 찍으면 어디가 싼지 알려줘요">
 <meta property="og:description" content="코스트코·트레이더스 vs 쿠팡 AI 최저가 비교앱">
 <meta property="og:url" content="https://zzicssa.com/">
 <meta property="og:image" content="https://zzicssa.com/og-image.png">
@@ -106,6 +106,19 @@ h2{margin:0;font-size:15px;font-weight:700}
 .notice{display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% - 32px);border:0;text-align:left;cursor:pointer;background:var(--soft);color:var(--blueText);font-weight:700;font-size:14px}
 .pthumb{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:none}
 .chk{flex:none;height:40px;padding:0 12px;font-size:13px}
+.mform{display:flex;gap:8px;margin:10px 0 4px}
+.mform input{flex:1;height:48px;border-radius:12px;border:0;background:var(--bg);padding:0 14px;font-size:16px}
+.mform .btn{flex:none;height:48px;padding:0 18px}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mi input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:none;margin:0}
+.mi label{display:flex;align-items:center;min-width:44px;min-height:44px;justify-content:center;flex:none;cursor:pointer}
+.mi .nm{flex:1;display:flex;flex-direction:column;gap:2px;background:none;border:0;padding:0;text-align:left;font-size:15px;font-weight:700;cursor:default}
+.mi button.nm{cursor:pointer}
+.mi .nm small{font-size:12px;font-weight:400;color:var(--mute)}
+.mk{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:none;white-space:nowrap}
+.mk b{color:var(--blueText);font-size:15px}.mk small{font-size:12px;color:var(--mute)}
+.mlink{flex-direction:row;align-items:center;min-height:44px;color:var(--blueText);font-weight:700;font-size:13px;text-decoration:none}
+.mi.done .nm>span{text-decoration:line-through;color:var(--mute)}
 .sumrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sumrow small{display:block;font-size:13px;color:var(--sub)}.sumrow b{font-size:clamp(22px,6.5vw,26px);font-weight:800;letter-spacing:-.5px;white-space:nowrap}
 .saveline{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--blueText)}
@@ -130,7 +143,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <body>
 <div class="app">
 <header>
-<div class="logo"><i><b class="cn" style="top:6px;left:6px;border-width:2px 0 0 2px;border-top-left-radius:3px"></b><b class="cn" style="top:6px;right:6px;border-width:2px 2px 0 0;border-top-right-radius:3px"></b><b class="cn" style="bottom:6px;left:6px;border-width:0 0 2px 2px;border-bottom-left-radius:3px"></b><b class="cn" style="bottom:6px;right:6px;border-width:0 2px 2px 0;border-bottom-right-radius:3px"></b><svg width="21" height="8" viewBox="560 855 820 290" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="78" stroke-linejoin="round"><path d="M614,925H762"/><path d="M782,925H930"/><path d="M693,925V965Q693,1035 610,1095"/><path d="M693,965Q693,1040 772,1098Q850,1040 850,965"/><path d="M850,925V965Q850,1035 935,1095"/><path d="M1080,897V960Q1080,1035 995,1095"/><path d="M1080,960Q1080,1040 1158,1098Q1236,1040 1236,960"/><path d="M1236,897V960Q1236,1035 1321,1095"/></g></svg></i><span>찍싸<small style="display:block;font-size:11px;font-weight:700;color:var(--blueText);letter-spacing:0;line-height:1.2">AI 최저가 비교앱</small></span></div>
+<div class="logo"><i><b class="cn" style="top:6px;left:6px;border-width:2px 0 0 2px;border-top-left-radius:3px"></b><b class="cn" style="top:6px;right:6px;border-width:2px 2px 0 0;border-top-right-radius:3px"></b><b class="cn" style="bottom:6px;left:6px;border-width:0 0 2px 2px;border-bottom-left-radius:3px"></b><b class="cn" style="bottom:6px;right:6px;border-width:0 2px 2px 0;border-bottom-right-radius:3px"></b><svg width="21" height="8" viewBox="560 855 820 290" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="78" stroke-linejoin="round"><path d="M614,925H762"/><path d="M782,925H930"/><path d="M693,925V965Q693,1035 610,1095"/><path d="M693,965Q693,1040 772,1098Q850,1040 850,965"/><path d="M850,925V965Q850,1035 935,1095"/><path d="M1080,897V960Q1080,1035 995,1095"/><path d="M1080,960Q1080,1040 1158,1098Q1236,1040 1236,960"/><path d="M1236,897V960Q1236,1035 1321,1095"/></g></svg></i><span>마트찍싸<small style="display:block;font-size:11px;font-weight:700;color:var(--blueText);letter-spacing:0;line-height:1.2">AI 최저가 비교앱</small></span></div>
 <span class="pill" id="pill"></span>
 </header>
 
@@ -181,6 +194,17 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <div class="btns" id="lBtns"></div>
 </section>
 
+<section class="view" id="vMemo" hidden>
+<div style="padding:4px 20px 12px"><h1 style="margin:0;font-size:22px;font-weight:800">장보기 메모</h1><p style="margin:2px 0 0;font-size:13px;color:var(--sub)">마트 가기 전에 살 것을 적어두세요</p></div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>사야 할 것</h2><small id="mCount" style="font-size:12px;color:var(--mute)"></small></div>
+<form id="mForm" class="mform"><input id="mIn" type="text" placeholder="예: 우유, 물티슈, 견과류" aria-label="사야 할 것 추가" maxlength="60" autocomplete="off"><button class="btn p" type="submit">추가</button></form>
+<div id="mList"></div>
+<p class="saveline" id="mSum" hidden></p>
+<div style="text-align:right"><button class="rm" type="button" id="mClear" hidden>다 산 항목 지우기</button></div>
+</div>
+</section>
+
 <section class="view" id="vBook" hidden>
 <div style="padding:4px 20px 12px"><h1 style="margin:0;font-size:22px;font-weight:800">가계부</h1><p style="margin:2px 0 0;font-size:13px;color:var(--sub)" id="bDate"></p></div>
 <div class="card"><div class="sumrow"><div><small>오늘 쓴 돈</small><b id="bToday"></b></div><div><small>이번 달</small><b id="bMonth"></b></div></div><p class="saveline" id="bSave"></p></div>
@@ -201,6 +225,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <nav><div>
 <button id="tHome" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg>비교하기</button>
 <button id="tList"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6"/></svg><span id="tListLabel">장바구니</span></button>
+<button id="tMemo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg>메모</button>
 <button id="tBook"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>가계부</button>
 </div></nav>
 
@@ -235,13 +260,13 @@ $('pill').className='pill'+(on?' on':'');
 $('pill').innerHTML=on?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg>온라인':'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.6a10 10 0 0 1 5-2.5M12 20h.01"/></svg>오프라인 모드';
 $('lead').textContent=on?'최신 쿠팡 가격으로 비교하고 있어요':'인터넷이 없어도 저장된 가격으로 비교해요';
 document.querySelectorAll('.demo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-if(cur)renderDetail();renderList();renderResults();if(!$('vBook').hidden)renderBook();
+if(cur)renderDetail();renderList();renderResults();if(!$('vBook').hidden)renderBook();if(!$('vMemo').hidden)renderMemo();
 }
 function renderResults(){
 const raw=$('q').value.trim(),q=raw.replace(/\s/g,'').toLowerCase();
 const r=q?P.filter(p=>p.name.replace(/\s/g,'').toLowerCase().includes(q)||p.no.includes(q)||(p.bc||'').includes(q)||st(p).includes(q)):P;
 $('listTitle').textContent=q?`검색 결과 ${r.length}개`:'자주 찾는 상품';
-$('results').innerHTML=r.length?r.map(p=>`<button class="row" data-no="${p.no}"><span><b>${esc(p.name)}</b><small>${st(p)} ${won(p.c)} · 상품번호 ${p.no}</small></span>${tag(p)}</button>`).join(''):`<div class="empty"><p style="margin:0 0 10px">찍싸에 아직 등록되지 않은 상품이에요.</p>${online()?`<a class="btn p" href="https://www.coupang.com/np/search?q=${encodeURIComponent(raw)}" target="_blank" rel="noopener">쿠팡에서 “${esc(raw)}” 검색하기</a>`:'<small>인터넷이 연결되면 쿠팡에서 바로 찾아볼 수 있어요.</small>'}</div>`;
+$('results').innerHTML=r.length?r.map(p=>`<button class="row" data-no="${p.no}"><span><b>${esc(p.name)}</b><small>${st(p)} ${won(p.c)} · 상품번호 ${p.no}</small></span>${tag(p)}</button>`).join(''):`<div class="empty"><p style="margin:0 0 10px">마트찍싸에 아직 등록되지 않은 상품이에요.</p>${online()?`<a class="btn p" href="https://www.coupang.com/np/search?q=${encodeURIComponent(raw)}" target="_blank" rel="noopener">쿠팡에서 “${esc(raw)}” 검색하기</a>`:'<small>인터넷이 연결되면 쿠팡에서 바로 찾아볼 수 있어요.</small>'}</div>`;
 }
 function renderDetail(){
 const p=cur,d=diff(p),on=online();
@@ -308,12 +333,12 @@ $('lSum').innerHTML=on&&items.length===1?`<a class="sum" href="${coupangUrl(item
 $('lBtns').innerHTML=!items.length||on?'':'<span class="btn" aria-disabled="true">인터넷 연결 기다리는 중…</span>';
 }
 function show(v){
-$('vHome').hidden=v!=='home';$('vDetail').hidden=v!=='detail';$('vList').hidden=v!=='list';$('vBook').hidden=v!=='book';
-const tab=v==='list'?'tList':v==='book'?'tBook':'tHome';
-['tHome','tList','tBook'].forEach(id=>{if(id===tab)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');});
-$('disc').hidden=v==='book';
+$('vHome').hidden=v!=='home';$('vDetail').hidden=v!=='detail';$('vList').hidden=v!=='list';$('vBook').hidden=v!=='book';$('vMemo').hidden=v!=='memo';
+const tab=v==='list'?'tList':v==='book'?'tBook':v==='memo'?'tMemo':'tHome';
+['tHome','tList','tMemo','tBook'].forEach(id=>{if(id===tab)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');});
+$('disc').hidden=v==='book'||v==='memo';
 if(v!=='home')stopLive();
-if(v==='book')renderBook();
+if(v==='book')renderBook();if(v==='memo')renderMemo();
 if(v==='detail')requestAnimationFrame(drawChart);
 window.scrollTo(0,0);
 }
@@ -326,12 +351,31 @@ $('back').onclick=()=>show('home');
 $('tHome').onclick=()=>{cur=null;show('home');};
 $('tList').onclick=()=>show('list');
 $('tBook').onclick=()=>show('book');
+$('tMemo').onclick=()=>show('memo');
 let book=[];try{book=JSON.parse(localStorage.getItem('coco-book')||'[]').filter(x=>x&&x.id);}catch(e){book=[];}
 const saveBook=()=>{try{localStorage.setItem('coco-book',JSON.stringify(book));}catch(e){}};
 const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
 const kday=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[2]}월 ${+m[3]}일`:'';};
 const bStat=t=>{$('bStatus').textContent=t;};
 function missed(it){const p=matchAI({name:it.name},null);if(!p)return null;const q=num(it.qty)||1,pay=num(it.price);const m=pay-p.k*q;return m>0?{p,m}:null;}
+let memo=[];try{memo=JSON.parse(localStorage.getItem('coco-memo')||'[]').filter(x=>x&&x.id&&typeof x.name==='string');}catch(e){memo=[];}
+const saveMemo=()=>{try{localStorage.setItem('coco-memo',JSON.stringify(memo));}catch(e){}};
+function renderMemo(){
+const left=memo.filter(x=>!x.done).length;
+$('mCount').textContent=memo.length?`${memo.length}개 중 ${left}개 남음`:'';
+let known=0,sum=0;
+$('mList').innerHTML=memo.length?memo.map(x=>{const p=matchAI({name:x.name},null);if(p&&!x.done){known++;sum+=p.k;}
+const info=p?`<small>${st(p)} ${won(p.c)}</small>`:'<small>마트에서 가격표를 찍어 비교해 보세요</small>';
+const dd=p?p.c-p.k:0;
+const mk=p?`<span class="mk"><b>쿠팡 ${won(p.k)}</b><small>${dd>0?st(p)+'보다 '+won(dd)+'↓':dd<0?st(p)+'가 '+won(-dd)+' 쌈':'가격 같음'}</small></span>`:online()?`<a class="mk mlink" href="https://www.coupang.com/np/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 쿠팡 가격 보기">쿠팡가 보기${chev}</a>`:'<span class="mk"><small>인터넷 연결 시<br>쿠팡가 확인</small></span>';
+const nm=p?`<button class="nm" type="button" data-mopen="${p.no}"><span>${esc(x.name)}</span>${info}</button>`:`<div class="nm"><span>${esc(x.name)}</span>${info}</div>`;
+return `<div class="mi${x.done?' done':''}"><label><input type="checkbox" data-mchk="${x.id}" ${x.done?'checked':''} aria-label="${esc(x.name)} 샀어요"></label>${nm}${x.done?'':mk}<button class="rm" type="button" data-mdel="${x.id}">빼기</button></div>`;}).join(''):'<p class="empty" style="padding:12px 0">장 보기 전에 살 것을 적어두세요. 마트찍싸에 있는 상품이면 쿠팡 가격도 바로 보여드려요.</p>';
+$('mSum').hidden=!known;$('mSum').textContent=`가격을 아는 상품 ${known}개 · 쿠팡 예상 합계 ${won(sum)}`;
+$('mClear').hidden=!memo.some(x=>x.done);}
+$('mForm').addEventListener('submit',e=>{e.preventDefault();const v=$('mIn').value.trim();if(!v)return;v.split(/[,，]/).map(s=>s.trim()).filter(Boolean).slice(0,20).forEach((n,i)=>memo.push({id:Date.now()+i,name:n.slice(0,60),done:false}));$('mIn').value='';saveMemo();renderMemo();});
+$('mList').addEventListener('click',e=>{const d=e.target.closest('[data-mdel]');if(d){memo=memo.filter(x=>x.id!==+d.dataset.mdel);saveMemo();renderMemo();return;}const o=e.target.closest('[data-mopen]');if(o){cur=P.find(p=>p.no===o.dataset.mopen);if(cur){renderDetail();show('detail');}}});
+$('mList').addEventListener('change',e=>{const c=e.target.closest('[data-mchk]');if(!c)return;const x=memo.find(y=>y.id===+c.dataset.mchk);if(x){x.done=c.checked;saveMemo();renderMemo();}});
+$('mClear').onclick=()=>{memo=memo.filter(x=>!x.done);saveMemo();renderMemo();};
 function renderBook(){
 const today=ymd(Date.now()),mon=today.slice(0,7),done=book.filter(r=>r.status==='done'),on=online();
 $('bDate').textContent=kday(today)+' 기준';
