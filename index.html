@@ -217,7 +217,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 
 <section class="view" id="vBook" hidden>
 <div style="padding:4px 20px 12px"><h1 style="margin:0;font-size:22px;font-weight:800">가계부</h1><p style="margin:2px 0 0;font-size:13px;color:var(--sub)" id="bDate"></p></div>
-<div class="card"><div class="sumrow"><div><small>오늘 쓴 돈</small><b id="bToday"></b></div><div><small>이번 달</small><b id="bMonth"></b></div></div><p class="saveline" id="bSave"></p></div>
+<div class="card"><div class="sumrow"><div><small>오늘 쓴 돈</small><b id="bToday"></b></div><div><small>이번 달</small><b id="bMonth"></b></div></div><p class="hint" id="bHint" style="text-align:left;margin-top:8px" hidden></p><p class="saveline" id="bSave"></p></div>
 <div class="card scan">
 <div class="two">
 <label class="camBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>영수증 찍기<input type="file" id="rcam" accept="image/*" capture="environment"></label>
@@ -388,7 +388,14 @@ $('mList').addEventListener('change',e=>{const c=e.target.closest('[data-mchk]')
 $('mClear').onclick=()=>{memo=memo.filter(x=>!x.done);saveMemo();renderMemo();};
 function renderBook(){
 const today=ymd(Date.now()),mon=today.slice(0,7),done=book.filter(r=>r.status==='done'),on=online();
+const pc=book.filter(r=>r.status!=='done').length;
 $('bDate').textContent=kday(today)+' 기준';
+const tSum=done.filter(r=>r.date===today).reduce((a,r)=>a+num(r.total),0);
+const latest=done.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+const hints=[];if(!done.length&&!pc)hints.push('아직 기록한 영수증이 없어요. 아래에서 오늘 영수증을 찍으면 바로 합계에 들어가요.');
+if(pc)hints.push(`읽기 대기 중인 영수증 ${pc}장은 아직 합계에 안 들어가요. 인터넷이 되는 곳에서 "지금 읽기"를 눌러주세요.`);
+if(done.length&&!tSum&&latest)hints.push(`합계는 영수증에 찍힌 날짜로 계산해요. 가장 최근 영수증은 ${kday(latest.date)} · ${won(num(latest.total))}이에요.`);
+$('bHint').hidden=!hints.length;$('bHint').textContent=hints.join(' ');
 $('bToday').textContent=won(done.filter(r=>r.date===today).reduce((a,r)=>a+num(r.total),0));
 $('bMonth').textContent=won(done.filter(r=>String(r.date).startsWith(mon)).reduce((a,r)=>a+num(r.total),0));
 let ms=0;done.filter(r=>String(r.date).startsWith(mon)).forEach(r=>(r.items||[]).forEach(it=>{const x=missed(it);if(x)ms+=x.m;}));
