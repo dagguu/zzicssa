@@ -171,6 +171,8 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 @media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 .btn.huge,.btn.p.huge{flex:none;width:100%;height:64px;min-height:64px;font-size:19px;font-weight:800;letter-spacing:-.3px;line-height:1;border-radius:16px}
 .kfix{margin-top:10px}.kfix summary{font-size:13px;color:var(--sub);cursor:pointer;padding:6px 0}.kload{display:flex;align-items:center;gap:6px}.spin.dark{display:inline-block;width:14px;height:14px;margin:0;border-width:2px;border-color:rgba(0,0,0,.15);border-top-color:var(--blue)}
+.kpick{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}.kpick>b{font-size:14px;margin-bottom:2px}.kpick .row{padding:10px 0}.linkbtn{border:0;background:none;padding:0;color:var(--blueText);font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer}
+.row>span:first-child{min-width:0}.row .tag{flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -308,7 +310,7 @@ const raw=$('q').value.trim(),q=raw.replace(/\s/g,'').toLowerCase();
 const mine=recent.filter(x=>x.store===mart),r=q?recent.filter(x=>x.name.replace(/\s/g,'').toLowerCase().includes(q)).sort((a,b)=>(b.store===mart)-(a.store===mart)):mine;
 $('listCard').hidden=!q&&!mine.length;
 $('listTitle').textContent=q?`검색 결과 ${r.length}개`:mart+' 최근 확인한 상품';
-$('results').innerHTML=r.length?r.map((x,i)=>{const d=x.c&&x.k?x.c-x.k:0;return `<button class="row" data-rc="${recent.indexOf(x)}"><span><b>${esc(x.name)}</b><small>${esc(x.store)} ${x.c?won(x.c):'가격 없음'}${x.k?' · 쿠팡 '+won(x.k):''}</small></span>${d>0?`<span class="tag">쿠팡 ${won(d)}↓</span>`:d<0?`<span class="tag c">${esc(x.store)} ${won(-d)}↓</span>`:x.k?'<span class="tag c">가격 같아요</span>':''}</button>`;}).join(''):`<div class="empty"><p style="margin:0 0 10px">확인한 적 없는 상품이에요.</p>${online()?`<a class="btn p" href="https://www.coupang.com/np/search?q=${encodeURIComponent(raw)}" target="_blank" rel="noopener">쿠팡에서 “${esc(raw)}” 검색하기</a>`:'<small>인터넷이 연결되면 쿠팡에서 바로 찾아볼 수 있어요.</small>'}</div>`;
+$('results').innerHTML=r.length?r.map((x,i)=>{const d=x.c&&x.k?x.c-x.k:0;return `<button class="row" data-rc="${recent.indexOf(x)}"><span><b>${esc(kq(x.name))}</b><small>${esc(x.store)} ${x.c?won(x.c):'가격 없음'}${x.k?' · 쿠팡 '+won(x.k):''}</small></span>${d>0?`<span class="tag">쿠팡 ${won(d)}↓</span>`:d<0?`<span class="tag c">${esc(x.store)} ${won(-d)}↓</span>`:x.k?'<span class="tag c">가격 같아요</span>':''}</button>`;}).join(''):`<div class="empty"><p style="margin:0 0 10px">확인한 적 없는 상품이에요.</p>${online()?`<a class="btn p" href="https://www.coupang.com/np/search?q=${encodeURIComponent(raw)}" target="_blank" rel="noopener">쿠팡에서 “${esc(raw)}” 검색하기</a>`:'<small>인터넷이 연결되면 쿠팡에서 바로 찾아볼 수 있어요.</small>'}</div>`;
 }
 function renderDetail(){
 const p=cur,d=diff(p),on=online();
@@ -578,18 +580,26 @@ $('scanResult').hidden=false;
 if(pre){if(pre.name)$('manName').value=pre.name;if(pre.price)$('manPrice').value=pre.price;}
 $('manForm').onsubmit=e=>{e.preventDefault();const n=$('manName').value.trim(),pr=num($('manPrice').value);if(!n){$('manName').focus();return;}if(online())goCoupang(n);const m=matchAI({name:n},null);if(m){openRecognized(m,pr?{price_for_everyone:pr}:null);return;}renderScanResult({store:mart,name:n,price_for_everyone:pr});};}
 const kCache={};
-async function fetchK(q){if(q in kCache)return kCache[q];try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'price',q})}),12000);const d=r.ok?await r.json():null;const it=d&&d.items&&d.items.find(x=>num(x.price)>0)||null;kCache[q]=it;return it;}catch(e){return null;}}
+const kq=n=>String(n).replace(/\([^)]*\)/g,' ').replace(/[,\[\]]/g,' ').replace(/\s+/g,' ').trim();
+const qtys=n=>(String(n).toLowerCase().replace(/\s/g,'').match(/\d+(?:\.\d+)?(?:롤|m|g|kg|ml|l|매|개|입|팩|병|캔|겹)/g)||[]).map(x=>x.replace(/^(\d+)\.0+/,'$1'));
+function kScore(name,it){const a=kq(name).toLowerCase(),b=String(it.name).toLowerCase().replace(/\s/g,'');
+const toks=a.split(' ').filter(t=>t.length>=2&&!/^\d/.test(t)&&!/^x$/i.test(t));if(!toks.length)return 0;
+let hit=0;toks.forEach(t=>{if(b.includes(t)){hit++;return;}const g=[];for(let k=0;k<t.length-1;k++)g.push(t.slice(k,k+2));const f=g.length?g.filter(x=>b.includes(x)).length/g.length:0;if(f>=0.6)hit+=f;});
+let sc=hit/toks.length;const qa=qtys(a),qb=qtys(b);qa.forEach(q=>{const u=q.replace(/[\d.]/g,'');const other=qb.filter(x=>x.replace(/[\d.]/g,'')===u);if(other.length&&!other.includes(q))sc-=0.5;});return sc;}
+async function fetchK(q){const key=kq(q);if(key in kCache)return kCache[key];try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'price',q:key})}),12000);const d=r.ok?await r.json():null;const items=(d&&d.items||[]).filter(x=>num(x.price)>0).map(x=>Object.assign(x,{score:kScore(q,x)})).sort((a,b)=>b.score-a.score);kCache[key]=items;return items;}catch(e){kCache[key]=[];return [];}}
 function renderScanResult(a){
 const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price),store=String(a.store||mart),key=norm(a.name),mine=num(userK[key]),auto=a._k||null,uk=mine||(auto?num(auto.price):0);
 const link=`https://www.coupang.com/np/search?q=${encodeURIComponent(a.name)}`;
-const canAuto=online()&&!inFrame&&!mine&&!(a.name in kCache);
-const kInfo=mine?'<small>직접 입력한 쿠팡 가격으로 비교했어요.</small>':auto?`<small>쿠팡 검색 1위 상품 가격이에요 · ${esc(auto.name)}${auto.rocket?' · 로켓배송':''}</small>`:canAuto?'<small class="kload"><span class="spin dark" aria-hidden="true"></span>쿠팡 가격을 찾고 있어요…</small>':'';
-$('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk)}<p class="vline">${esc(vsLine(store,price,uk))}</p>${kInfo}${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${auto&&auto.url||link}" target="_blank" rel="noopener">쿠팡에서 보기${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<details class="kfix"${!uk&&!canAuto?' open':''}><summary>${uk?'다른 상품이면 쿠팡 가격 직접 입력':'쿠팡 가격 직접 입력'}</summary><form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="쿠팡에서 본 가격 (예: 59900)" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${mine?'수정':'비교'}</button></form></details></div>`;
+const cands=kCache[kq(a.name)],canAuto=online()&&!inFrame&&!mine&&!auto&&!cands;const pick=!mine&&!auto&&cands&&cands.length?cands.slice(0,3):null;
+const kInfo=mine?'<small>직접 입력한 쿠팡 가격으로 비교했어요.</small>':auto?`<small>비교한 쿠팡 상품 · ${esc(auto.name)}${auto.rocket?' · 로켓배송':''} <button type="button" class="linkbtn" id="kRe">다른 상품 고르기</button></small>`:pick?`<div class="kpick"><b>쿠팡에서 같은 상품을 골라주세요</b>${pick.map((x,i)=>`<button type="button" class="row" data-kp="${i}"><span><b>${esc(x.name)}</b><small>${won(num(x.price))}${x.rocket?' · 로켓배송':''}</small></span><span class="tag">이거예요</span></button>`).join('')}</div>`:canAuto?'<small class="kload"><span class="spin dark" aria-hidden="true"></span>쿠팡 가격을 찾고 있어요…</small>':'';
+$('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk)}<p class="vline">${esc(vsLine(store,price,uk))}</p>${kInfo}${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${auto&&auto.url||link}" target="_blank" rel="noopener">쿠팡에서 보기${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<details class="kfix"${!uk&&!canAuto&&!pick?' open':''}><summary>${uk?'다른 상품이면 쿠팡 가격 직접 입력':'쿠팡 가격 직접 입력'}</summary><form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="쿠팡에서 본 가격 (예: 59900)" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${mine?'수정':'비교'}</button></form></details></div>`;
 $('scanResult').hidden=false;
 if(a.name){const ex=recent.findIndex(x=>x.name===a.name&&x.store===store);const old=ex>=0?recent.splice(ex,1)[0]:{};recent.unshift({name:a.name,store,c:price||old.c||0,k:uk||old.k||0,url:auto&&auto.url||old.url||'',kn:auto&&auto.name||old.kn||'',t:Date.now()});saveRecent();renderResults();}
 const gk=$('goK');if(gk)gk.onclick=e=>{e.preventDefault();if(auto&&auto.url)window.open(auto.url,'_blank','noopener');else goCoupang(a.name);};
 $('kForm').onsubmit=e=>{e.preventDefault();const v=num($('kIn').value);if(!v)return;userK[key]=v;saveUserK();renderScanResult(a);};
-if(canAuto)fetchK(a.name).then(it=>{if($('scanResult').hidden)return;renderScanResult(it?Object.assign({},a,{_k:it}):a);});}
+document.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>renderScanResult(Object.assign({},a,{_k:pick[+b.dataset.kp]})));
+const kr=$('kRe');if(kr)kr.onclick=()=>renderScanResult(Object.assign({},a,{_k:null,_pick:1}));
+if(canAuto)fetchK(a.name).then(items=>{if($('scanResult').hidden)return;const best=items[0];renderScanResult(best&&best.score>=0.75&&!a._pick?Object.assign({},a,{_k:best}):a);});}
 const toData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(b);});
 const dataToBlob=d=>{const i=d.indexOf(',');const m=(d.slice(0,i).match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(d.slice(i+1));const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:m});};
 function removePend(id){pend=pend.filter(x=>x.id!==id);savePend();renderList();}
