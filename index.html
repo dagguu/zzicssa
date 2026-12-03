@@ -513,14 +513,25 @@ let ocrWorker=null;
 const loadTess=()=>new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc);});
 async function getWorker(){if(ocrWorker)return ocrWorker;await loadTess();ocrWorker=await Tesseract.createWorker('kor+eng');return ocrWorker;}
 function parseTag(t){
-const lines=String(t||'').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
-const prices=[];lines.forEach(l=>{const re=/(-?)\s*(\d{1,3}(?:[,.]\d{3})+|\d{4,6})\s*(원)?/g;let m;while((m=re.exec(l))){if(m[1])continue;const v=+m[2].replace(/[,.]/g,'');if(v>=500&&v<=3000000&&(m[2].match(/[,.]/)||m[3]))prices.push(v);}});
-const all=lines.join(' ');const bc=(all.match(/\b(88\d{11})\b/)||[])[1]||'';
-const no=(lines.map(l=>(l.match(/^(\d{5,7})\b/)||[])[1]).find(Boolean))||'';
-const nameLines=lines.filter(l=>/[가-힣]{2,}/.test(l)&&!/원$|할인|행사|단가|포인트|기간/.test(l)).slice(0,2);
-const name=nameLines.join(' ').replace(/[^가-힣A-Za-z0-9 ()*xX×+.\-]/g,'').replace(/\s+/g,' ').replace(/^\d{5,7}\s*/,'').trim().slice(0,60);
-return{price:prices.length?Math.max(...prices):0,item_no:no,barcode:bc,name};}
-async function tryOCR(f){try{const w=await withTimeout(getWorker(),30000);const r=await withTimeout(w.recognize(await shrink(f,1600)),25000);const o=parseTag(r&&r.data&&r.data.text);return(o.price||o.name||o.item_no)?o:null;}catch(e){return null;}}
+let txt=String(t||'');for(let k=0;k<3;k++)txt=txt.replace(/(\d)[Oo]/g,'$10').replace(/[Oo](\d)/g,'0$1').replace(/(\d)[lI|]/g,'$11');
+const lines=txt.split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const all=lines.join(' ');
+const pos=[],neg=[];const re=/(-)?\s*(\d{1,3}(?:[,.]\s?\d{3})+|\d{4,7})(\s*원)?(?![\d/.])/g;let m;
+while((m=re.exec(all))){const raw=m[2],hasSep=/[,.]/.test(raw);if(!hasSep&&!m[3])continue;const v=+raw.replace(/[,.\s]/g,'');if(v<500||v>3000000)continue;(m[1]?neg:pos).push(v);}
+const pointCond=/포인트|적립|카드|멤버십/.test(all);let price=0;
+outer:for(const x of pos)for(const y of neg)for(const z of pos){if(Math.abs(x-y-z)<=10){price=pointCond?x:z;break outer;}}
+if(!price&&pos.length)price=Math.max(...pos);
+const bc=(all.match(/\b(88\d{11})\b/)||[])[1]||'';
+const no=(lines.map(l=>(l.match(/^\D{0,3}(\d{6,7})\b/)||[])[1]).find(Boolean))||'';
+const unit=/^\d+(\.\d+)?(ml|mL|ML|g|G|kg|KG|L|l|매|입|개|롤|P|p|팩|구)$/;
+const keep=w=>/^[가-힣]{2,}[가-힣0-9A-Za-z]*$/.test(w)||/^[A-Z][A-Za-z&]{2,}$/.test(w)||unit.test(w)||/^[xX×]$/.test(w)||/^\d{1,3}$/.test(w);
+const cand=lines.filter(l=>/[가-힣]{2,}/.test(l)&&!/원|할인|행사|단가|포인트|기간|\d{4}\s*[\/.]/.test(l)).slice(0,3);
+let name=cand.join(' ').split(' ').filter(keep).join(' ').replace(/^(\d{1,3}|[xX×])\s+/,'').replace(/\s+[xX×]$/,'').trim().slice(0,60);
+return{price,item_no:no,barcode:bc,name};}
+async function prepImg(f){try{const b=await createImageBitmap(f);const sc=Math.min(2.5,2400/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*sc);c.height=Math.round(b.height*sc);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(z=>r(z||f),'image/jpeg',0.92));}catch(e){return f;}}
+async function tryOCR(f){try{const w=await withTimeout(getWorker(),30000);const img=await prepImg(f);
+await w.setParameters({tessedit_pageseg_mode:'3'});let r=await withTimeout(w.recognize(img),25000);let o=parseTag(r&&r.data&&r.data.text);
+if(!o.price||!o.name){await w.setParameters({tessedit_pageseg_mode:'11'});const r2=await withTimeout(w.recognize(img),25000);const o2=parseTag(r2&&r2.data&&r2.data.text);o={price:o.price||o2.price,item_no:o.item_no||o2.item_no,barcode:o.barcode||o2.barcode,name:o.name||o2.name};}
+return(o.price||o.name||o.item_no)?o:null;}catch(e){return null;}}
 function showManual(pre){
 $('scanResult').innerHTML='<div class="res"><b>직접 입력해서 비교하기</b><small>글자를 잘못 읽었으면 고쳐서 비교해 주세요</small><form id="manForm" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input class="fin" id="manName" placeholder="상품명 (예: 비비랩 파인애플 효소)" aria-label="상품명" maxlength="60" autocomplete="off"><input class="fin" id="manPrice" inputmode="numeric" placeholder="가격표에 적힌 가격 (예: 23990)" aria-label="마트 가격"><button class="btn p big" type="submit">쿠팡이랑 비교하기</button></form></div>';
 $('scanResult').hidden=false;
