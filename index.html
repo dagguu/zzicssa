@@ -221,7 +221,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>사야 할 것</h2><small id="mCount" style="font-size:12px;color:var(--mute)"></small></div>
 <p class="hint" id="mWarn" style="text-align:left;color:light-dark(#D22030,#FF8A8A);font-weight:700;margin-top:8px" hidden>이 화면에서는 메모가 저장되지 않아요. 개인정보 보호(시크릿) 모드이거나 Claude 미리보기에서는 창을 닫으면 지워질 수 있어요. zzicssa.com을 사파리·크롬 일반 모드로 열어주세요.</p>
 <form id="mForm" class="mform"><input id="mIn" type="text" placeholder="예: 우유, 물티슈, 견과류" aria-label="사야 할 것 추가" maxlength="60" autocomplete="off"><button class="btn p" type="submit">추가</button></form>
-<div class="best"><small>코스트코 베스트 아이템 · 누르면 바로 담겨요</small><div class="chips" id="mBest"></div></div>
+<div class="best"><small>코스트코 온라인몰 판매 TOP · 코스트코 공식 집계(2026년 1~4월) · 누르면 담겨요</small><div class="chips" id="mBest"></div><small style="margin-top:14px">SNS·블로그에서 입소문 난 매장 꿀템</small><div class="chips" id="mBest2"></div></div>
 <div id="mList"></div>
 <p class="saveline" id="mSum" hidden></p>
 <div style="text-align:right"><button class="rm" type="button" id="mClear" hidden>다 산 항목 지우기</button></div>
@@ -389,24 +389,30 @@ function missed(it){const p=matchAI({name:it.name},null);if(!p)return null;const
 let memo=[];try{memo=JSON.parse(localStorage.getItem('coco-memo')||'[]').filter(x=>x&&x.id&&typeof x.name==='string');}catch(e){memo=[];}
 const saveMemo=()=>{try{localStorage.setItem('coco-memo',JSON.stringify(memo));}catch(e){}};
 const canStore=(()=>{try{localStorage.setItem('_zt','1');const ok=localStorage.getItem('_zt')==='1';localStorage.removeItem('_zt');return ok;}catch(e){return false;}})();
-const BEST=['로티세리 치킨','견과류 믹스','냉동 블루베리','그릭요거트','소불고기','생연어','베이글','크루아상','키친타월','화장지','액체 세탁세제','아기 물티슈','생수','올리브오일','계란','우유'];
-$('mBest').addEventListener('click',e=>{const b=e.target.closest('[data-best]');if(!b)return;const n=b.dataset.best;const ex=memo.find(x=>x.name===n);if(ex){memo=memo.filter(x=>x!==ex);}else memo.push({id:Date.now(),name:n,done:false});saveMemo();renderMemo();});
+const BEST=['커클랜드 3겹 화장지 30롤','콜게이트 치약 250g×5','커클랜드 생수 2L×36','올리탈리아 유기농 올리브유 1L','커클랜드 종이타월 12롤','햇반 210g×18','커클랜드 울트라클린 팩세제 140팩','커클랜드 무염 믹스넛 1.13kg','칠레 블루베리 1kg×2','비비고 왕교자 1.925kg×2'];
+const ONLINE={'커클랜드 3겹 화장지 30롤':25990,'콜게이트 치약 250g×5':20990,'커클랜드 생수 2L×36':20990,'올리탈리아 유기농 올리브유 1L':22990,'커클랜드 종이타월 12롤':29990,'햇반 210g×18':24490,'커클랜드 울트라클린 팩세제 140팩':23490,'커클랜드 무염 믹스넛 1.13kg':27990,'칠레 블루베리 1kg×2':19990,'비비고 왕교자 1.925kg×2':32990};
+const BEST2=['게살','커클랜드 그릭요거트','우삼겹 낙곱새 밀키트','로티세리 치킨','양념 소불고기','수플레 치즈케익','부추고기순대'];
+const bestClick=e=>{const b=e.target.closest('[data-best]');if(!b)return;const n=b.dataset.best;const ex=memo.find(x=>x.name===n);if(ex){memo=memo.filter(x=>x!==ex);}else memo.push({id:Date.now(),name:n,done:false});saveMemo();renderMemo();};
+$('mBest').addEventListener('click',bestClick);$('mBest2').addEventListener('click',bestClick);
 function renderMemo(){
 $('mWarn').hidden=canStore;
+const chip=n=>`<button type="button" data-best="${esc(n)}" aria-pressed="${memo.some(x=>x.name===n)}">${memo.some(x=>x.name===n)?'✓ ':'+ '}${esc(n)}</button>`;$('mBest2').innerHTML=BEST2.map(chip).join('');
 $('mBest').innerHTML=BEST.map(n=>`<button type="button" data-best="${esc(n)}" aria-pressed="${memo.some(x=>x.name===n)}">${memo.some(x=>x.name===n)?'✓ ':'+ '}${esc(n)}</button>`).join('');
 const left=memo.filter(x=>!x.done).length;
 $('mCount').textContent=memo.length?`${memo.length}개 중 ${left}개 남음`:'';
 let known=0,sum=0;
 $('mList').innerHTML=memo.length?memo.map(x=>{const p=matchAI({name:x.name},null);if(p&&!x.done){known++;sum+=p.k;}
-const info=p?`<small>${st(p)} ${won(p.c)}</small>`:'<small>마트에서 가격표를 찍어 비교해 보세요</small>';
+const op=!p&&ONLINE[x.name],uk=!p&&num(userK[norm(x.name)]);
+const info=p?`<small>${st(p)} ${won(p.c)}</small>`:op?`<small>코스트코 온라인몰 ${won(op)} · 12월 3일 확인</small>`:'<small>마트에서 가격표를 찍어 비교해 보세요</small>';
 const dd=p?p.c-p.k:0;
-const mk=p?`<span class="mk"><b>쿠팡 ${won(p.k)}</b><small>${dd>0?st(p)+'보다 '+won(dd)+'↓':dd<0?st(p)+'가 '+won(-dd)+' 쌈':'가격 같음'}</small></span>`:online()?`<a class="mk mlink" href="https://www.coupang.com/np/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 쿠팡 가격 보기">쿠팡가 보기${chev}</a>`:'<span class="mk"><small>인터넷 연결 시<br>쿠팡가 확인</small></span>';
-const nm=p?`<button class="nm" type="button" data-mopen="${p.no}"><span>${esc(x.name)}</span>${info}</button>`:`<div class="nm"><span>${esc(x.name)}</span>${info}</div>`;
+const mk=uk?`<span class="mk"><b>쿠팡 ${won(uk)}</b><small>${op?(op>uk?'코스트코보다 '+won(op-uk)+'↓':op<uk?'코스트코가 '+won(uk-op)+' 쌈':'가격 같음'):'직접 입력한 가격'}</small></span>`:p?`<span class="mk"><b>쿠팡 ${won(p.k)}</b><small>${dd>0?st(p)+'보다 '+won(dd)+'↓':dd<0?st(p)+'가 '+won(-dd)+' 쌈':'가격 같음'}</small></span>`:online()?`<a class="mk mlink" href="https://www.coupang.com/np/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 쿠팡 가격 보기">쿠팡가 보기${chev}</a>`:'<span class="mk"><small>인터넷 연결 시<br>쿠팡가 확인</small></span>';
+const nm=p?`<button class="nm" type="button" data-mopen="${p.no}"><span>${esc(x.name)}</span>${info}</button>`:`<button class="nm" type="button" data-mman="${x.id}"><span>${esc(x.name)}</span>${info}</button>`;
 return `<div class="mi${x.done?' done':''}"><label><input type="checkbox" data-mchk="${x.id}" ${x.done?'checked':''} aria-label="${esc(x.name)} 샀어요"></label>${nm}${x.done?'':mk}<button class="rm" type="button" data-mdel="${x.id}">빼기</button></div>`;}).join(''):'<p class="empty" style="padding:12px 0">장 보기 전에 살 것을 적어두세요. 마트찍싸에 있는 상품이면 쿠팡 가격도 바로 보여드려요.</p>';
 $('mSum').hidden=!known;$('mSum').textContent=`가격을 아는 상품 ${known}개 · 쿠팡 예상 합계 ${won(sum)}`;
 $('mClear').hidden=!memo.some(x=>x.done);}
 $('mForm').addEventListener('submit',e=>{e.preventDefault();const v=$('mIn').value.trim();if(!v)return;v.split(/[,，]/).map(s=>s.trim()).filter(Boolean).slice(0,20).forEach((n,i)=>memo.push({id:Date.now()+i,name:n.slice(0,60),done:false}));$('mIn').value='';saveMemo();renderMemo();});
-$('mList').addEventListener('click',e=>{const d=e.target.closest('[data-mdel]');if(d){memo=memo.filter(x=>x.id!==+d.dataset.mdel);saveMemo();renderMemo();return;}const o=e.target.closest('[data-mopen]');if(o){cur=P.find(p=>p.no===o.dataset.mopen);if(cur){renderDetail();show('detail');}}});
+$('mList').addEventListener('click',e=>{const d=e.target.closest('[data-mdel]');if(d){memo=memo.filter(x=>x.id!==+d.dataset.mdel);saveMemo();renderMemo();return;}const mm=e.target.closest('[data-mman]');if(mm){const x=memo.find(y=>y.id===+mm.dataset.mman);if(x){const op=ONLINE[x.name]||0;cur=null;show('home');renderScanResult({store:op?'코스트코':'마트',name:x.name,price_for_everyone:op});setTimeout(()=>$('scanResult').scrollIntoView({behavior:'smooth',block:'center'}),50);}return;}
+const o=e.target.closest('[data-mopen]');if(o){cur=P.find(p=>p.no===o.dataset.mopen);if(cur){renderDetail();show('detail');}}});
 $('mList').addEventListener('change',e=>{const c=e.target.closest('[data-mchk]');if(!c)return;const x=memo.find(y=>y.id===+c.dataset.mchk);if(x){x.done=c.checked;saveMemo();renderMemo();}});
 $('mClear').onclick=()=>{memo=memo.filter(x=>!x.done);saveMemo();renderMemo();};
 let bPer='m0';
@@ -489,8 +495,9 @@ if(!a)return null;
 const bc=String(a.barcode||'').replace(/\D/g,'');if(bc){const p=P.find(x=>x.bc===bc);if(p)return p;}
 const no=String(a.item_no||'').replace(/\D/g,'');if(no){const p=P.find(x=>x.no===no);if(p)return p;}
 const n=norm(a.name);if(!n)return null;let best=null,bs=0;
-for(const p of P){const sc=p.name.split(' ').filter(t=>t.length>=2&&!/\d/.test(t)).filter(t=>n.includes(norm(t))).length;if(sc>bs){bs=sc;best=p;}}
-return bs>=1?best:null;}
+const qt=String(a.name).split(/\s+/).filter(t=>t.length>=2&&!/\d/.test(t)&&/[가-힣A-Za-z]/.test(t)).length;let need=1;
+for(const p of P){const pt=p.name.split(' ').filter(t=>t.length>=2&&!/\d/.test(t));const sc=pt.filter(t=>n.includes(norm(t))).length;const nd=Math.max(1,Math.min(2,pt.length,qt));if(sc>=nd&&sc>bs){bs=sc;best=p;need=nd;}}
+return best;}
 function ended(per){const m=String(per||'').match(/(20\d{2})[.\-/]?\s?(\d{1,2})[.\-/]?\s?(\d{1,2})\D*$/);if(!m)return false;return new Date(+m[1],+m[2]-1,+m[3],23,59)<new Date();}
 function openRecognized(p,a){
 const price=a&&num(a.price_for_everyone)||p.c;let note=a?'가격표에서 읽은 가격으로 비교했어요.':'바코드로 찾았어요.';
