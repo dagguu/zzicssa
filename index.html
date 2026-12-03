@@ -514,9 +514,9 @@ const loadTess=()=>new Promise((res,rej)=>{if(window.Tesseract)return res();cons
 async function getWorker(){if(ocrWorker)return ocrWorker;await loadTess();ocrWorker=await Tesseract.createWorker('kor+eng');return ocrWorker;}
 function parseTag(t){
 let txt=String(t||'');for(let k=0;k<3;k++)txt=txt.replace(/(\d)[Oo]/g,'$10').replace(/[Oo](\d)/g,'0$1').replace(/(\d)[lI|]/g,'$11');
-const lines=txt.split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const all=lines.join(' ');
-const pos=[],neg=[];const re=/(-)?\s*(\d{1,3}(?:[,.]\s?\d{3})+|\d{4,7})(\s*원)?(?![\d/.])/g;let m;
-while((m=re.exec(all))){const raw=m[2],hasSep=/[,.]/.test(raw);if(!hasSep&&!m[3])continue;const v=+raw.replace(/[,.\s]/g,'');if(v<500||v>3000000)continue;(m[1]?neg:pos).push(v);}
+const lines=txt.split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const all=lines.join(' ').replace(/(단가|단위\s?가격|\d+\s?(g|G|ml|mL|ML|kg|KG|개|롤|매|입|L)\s?당)[^\d\n]{0,14}[\d,.\s]{3,9}\s?원?/g,' ');
+const pos=[],neg=[];const re=/(-)?\s*(\d{1,3}(?:[,.]\s?\d{3})+|\d{1,3}\s\d{3}(?=\s*원)|\d{4,7})(\s*원)?(?![\d/.])/g;let m;
+while((m=re.exec(all))){const raw=m[2],hasSep=/[,.\s]/.test(raw);if(!hasSep&&!m[3])continue;const v=+raw.replace(/[,.\s]/g,'');if(v<500||v>3000000)continue;(m[1]?neg:pos).push(v);}
 const pointCond=/포인트|적립|카드|멤버십/.test(all);let price=0;
 outer:for(const x of pos)for(const y of neg)for(const z of pos){if(Math.abs(x-y-z)<=10){price=pointCond?x:z;break outer;}}
 if(!price&&pos.length)price=Math.max(...pos);
@@ -524,13 +524,25 @@ const bc=(all.match(/\b(88\d{11})\b/)||[])[1]||'';
 const no=(lines.map(l=>(l.match(/^\D{0,3}(\d{6,7})\b/)||[])[1]).find(Boolean))||'';
 const unit=/^\d+(\.\d+)?(ml|mL|ML|g|G|kg|KG|L|l|매|입|개|롤|P|p|팩|구)$/;
 const keep=w=>/^[가-힣]{2,}[가-힣0-9A-Za-z]*$/.test(w)||/^[A-Z][A-Za-z&]{2,}$/.test(w)||unit.test(w)||/^[xX×]$/.test(w)||/^\d{1,3}$/.test(w);
-const cand=lines.filter(l=>/[가-힣]{2,}/.test(l)&&!/원|할인|행사|단가|포인트|기간|\d{4}\s*[\/.]/.test(l)).slice(0,3);
+const ni=lines.findIndex(l=>/^\D{0,3}\d{6,7}\b/.test(l));const src=ni>=0?lines.slice(ni):lines;
+const cand=src.map(l=>l.replace(/^\D{0,3}\d{6,7}\b/,'').trim()).filter(l=>/[가-힣]{2,}/.test(l)&&!/\d\s?원|할인|행사|단가|포인트|기간|함유|사용|있습니다|\d{4}\s*[\/.]/.test(l)).slice(0,3);
 let name=cand.join(' ').split(' ').filter(keep).join(' ').replace(/^(\d{1,3}|[xX×])\s+/,'').replace(/\s+[xX×]$/,'').trim().slice(0,60);
 return{price,item_no:no,barcode:bc,name};}
-async function prepImg(f){try{const b=await createImageBitmap(f);const sc=Math.min(2.5,2400/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*sc);c.height=Math.round(b.height*sc);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(z=>r(z||f),'image/jpeg',0.92));}catch(e){return f;}}
-async function tryOCR(f){try{const w=await withTimeout(getWorker(),30000);const img=await prepImg(f);
-await w.setParameters({tessedit_pageseg_mode:'3'});let r=await withTimeout(w.recognize(img),25000);let o=parseTag(r&&r.data&&r.data.text);
-if(!o.price||!o.name){await w.setParameters({tessedit_pageseg_mode:'11'});const r2=await withTimeout(w.recognize(img),25000);const o2=parseTag(r2&&r2.data&&r2.data.text);o={price:o.price||o2.price,item_no:o.item_no||o2.item_no,barcode:o.barcode||o2.barcode,name:o.name||o2.name};}
+function findTagBox(b){try{const W=160,sc=W/b.width,H=Math.max(1,Math.round(b.height*sc));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(b,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+const mk=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const r=d[i*4],g=d[i*4+1],bl=d[i*4+2],mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);mk[i]=(mn>150&&mx-mn<45)?1:0;}
+const seen=new Uint8Array(W*H);let best=null;const q=new Int32Array(W*H);
+for(let i=0;i<W*H;i++){if(!mk[i]||seen[i])continue;let h=0,t=0,cnt=0,x0=W,y0=H,x1=0,y1=0;q[t++]=i;seen[i]=1;
+while(h<t){const k=q[h++],px=k%W,py=(k/W)|0;cnt++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+const nb=[k-1,k+1,k-W,k+W];for(const n of nb){if(n<0||n>=W*H||seen[n]||!mk[n])continue;if((n===k-1&&px===0)||(n===k+1&&px===W-1))continue;seen[n]=1;q[t++]=n;}}
+if(!best||cnt>best.cnt)best={cnt,x0,y0,x1,y1};}
+if(!best)return null;const area=(best.x1-best.x0+1)*(best.y1-best.y0+1);if(best.cnt<W*H*0.03||area>W*H*0.85)return null;
+const pad=0.04,bw=best.x1-best.x0+1,bh=best.y1-best.y0+1;const X0=Math.max(0,best.x0-bw*pad),Y0=Math.max(0,best.y0-bh*pad),X1=Math.min(W,best.x1+1+bw*pad),Y1=Math.min(H,best.y1+1+bh*pad);
+return{x:X0/sc,y:Y0/sc,w:(X1-X0)/sc,h:(Y1-Y0)/sc};}catch(e){return null;}}
+async function prepImg(f,box){try{const b=await createImageBitmap(f);const r=box||{x:0,y:0,w:b.width,h:b.height};const sc=Math.min(3,2400/Math.max(r.w,r.h));const c=document.createElement('canvas');c.width=Math.round(r.w*sc);c.height=Math.round(r.h*sc);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(b,r.x,r.y,r.w,r.h,0,0,c.width,c.height);return await new Promise(z=>c.toBlob(o=>z(o||f),'image/jpeg',0.92));}catch(e){return f;}}
+async function tryOCR(f){try{const w=await withTimeout(getWorker(),30000);let box=null;try{box=findTagBox(await createImageBitmap(f));}catch(e){}
+const imgs=[];if(box)imgs.push(await prepImg(f,box));imgs.push(await prepImg(f,null));
+let o={price:0,item_no:'',barcode:'',name:''};
+for(const img of imgs){for(const psm of ['3','11']){if(o.price&&o.name)break;await w.setParameters({tessedit_pageseg_mode:psm});const r=await withTimeout(w.recognize(img),25000);const n=parseTag(r&&r.data&&r.data.text);o={price:o.price||n.price,item_no:o.item_no||n.item_no,barcode:o.barcode||n.barcode,name:o.name||n.name};}if(o.price&&o.name)break;}
 return(o.price||o.name||o.item_no)?o:null;}catch(e){return null;}}
 function showManual(pre){
 $('scanResult').innerHTML='<div class="res"><b>직접 입력해서 비교하기</b><small>글자를 잘못 읽었으면 고쳐서 비교해 주세요</small><form id="manForm" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input class="fin" id="manName" placeholder="상품명 (예: 비비랩 파인애플 효소)" aria-label="상품명" maxlength="60" autocomplete="off"><input class="fin" id="manPrice" inputmode="numeric" placeholder="가격표에 적힌 가격 (예: 23990)" aria-label="마트 가격"><button class="btn p big" type="submit">쿠팡이랑 비교하기</button></form></div>';
