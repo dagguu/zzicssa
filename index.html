@@ -177,6 +177,8 @@ nav button[hidden]{display:none}
 .side.tap{cursor:pointer}.side .go{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blueText)}
 .okm{position:absolute;left:50%;top:42%;z-index:3;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:var(--btn);color:var(--onBtn);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:okpop .35s cubic-bezier(.2,1.4,.4,1) both;transition:opacity .45s,transform .45s}.okm.out{opacity:0;transform:scale(.8)}@keyframes okpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.okm{animation:none}}
 .side .unit{display:block;margin-top:2px;font-size:12px;color:var(--sub);font-weight:600}
+.rm.x{width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;font-size:15px;display:grid;place-items:center;color:var(--mute)}.mi .nm{min-width:0}.mk.kp{flex-direction:column;align-items:flex-end;justify-content:center}.mk.kp small{font-size:11px;color:var(--sub);font-weight:600}.mk.kp b{display:flex;align-items:center;gap:2px;color:var(--blueText);white-space:nowrap}.mk.kp b svg{width:14px;height:14px}
+.kpn{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -417,6 +419,12 @@ const bestClick=e=>{const b=e.target.closest('[data-best]');if(!b)return;const n
 let bestTab='on';
 $('mBest').addEventListener('click',bestClick);
 $('mTab').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;bestTab=b.dataset.tab;renderMemo();});
+let kp={};try{kp=JSON.parse(localStorage.getItem('coco-kp')||'{}');}catch(e){kp={};}
+const kpGet=n=>{const v=kp[n];return v&&Date.now()-v.t<6*3600e3?v:null;};
+let kpBusy=false;
+async function kpRun(){if(kpBusy||!online()||inFrame)return;const todo=memo.filter(x=>!x.done&&!kpGet(x.name)&&!x._tried).map(x=>x);if(!todo.length)return;kpBusy=true;
+for(const x of todo){x._tried=1;const items=await fetchK(x.name);const it=items&&items[0];if(it){kp[x.name]={t:Date.now(),price:num(it.price),name:it.name,url:it.url};try{localStorage.setItem('coco-kp',JSON.stringify(kp));}catch(e){}}if(!$('vMemo').hidden)renderMemo();}
+kpBusy=false;if(!$('vMemo').hidden)renderMemo();}
 function renderMemo(){
 $('mWarn').hidden=canStore;
 const has=n=>memo.some(x=>x.name===n),list=mart==='트레이더스'?(bestTab==='sns'?TBEST2:TBEST):(bestTab==='sns'?BEST2:BEST);
@@ -426,15 +434,14 @@ $('mSrc').textContent=mart==='트레이더스'?(bestTab==='sns'?'재구매 추�
 const left=memo.filter(x=>!x.done).length;
 $('mCount').textContent=memo.length?`${memo.length}개 중 ${left}개 남음`:'';
 let known=0,sum=0;
-$('mList').innerHTML=memo.length?memo.map(x=>{const p=matchAI({name:x.name},null);if(p&&!x.done){known++;sum+=p.k;}
-const op=!p&&ONLINE[x.name],uk=!p&&num(userK[norm(x.name)]);
-const info=p?`<small>${st(p)} ${won(p.c)}</small>`:op?`<small>코스트코 온라인몰 ${won(op)} · 12월 3일 확인</small>`:'<small>마트에서 가격표를 찍어 비교해 보세요</small>';
+$('mList').innerHTML=memo.length?memo.map(x=>{const p=matchAI({name:x.name},null);const op=!p&&ONLINE[x.name],uk=!p&&num(userK[norm(x.name)]),ak=!p&&!uk?kpGet(x.name):null;if(!x.done){if(p){known++;sum+=p.k;}else if(uk){known++;sum+=uk;}else if(ak){known++;sum+=ak.price;}}
+const info=p?`<small>${st(p)} ${won(p.c)}</small>`:op?`<small>코스트코 온라인몰 ${won(op)} · 12월 3일 확인</small>`:ak?`<small class="kpn">${esc(ak.name)}</small>`:'<small>마트에서 가격표를 찍어 비교해 보세요</small>';
 const dd=p?p.c-p.k:0;
-const mk=uk?`<span class="mk"><b>쿠팡 ${won(uk)}</b><small>${op?(op>uk?'코스트코보다 '+won(op-uk)+'↓':op<uk?'코스트코가 '+won(uk-op)+' 쌈':'가격 같음'):'직접 입력한 가격'}</small></span>`:p?`<span class="mk"><b>쿠팡 ${won(p.k)}</b><small>${dd>0?st(p)+'보다 '+won(dd)+'↓':dd<0?st(p)+'가 '+won(-dd)+' 쌈':'가격 같음'}</small></span>`:online()?`<a class="mk mlink" href="https://www.coupang.com/np/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 쿠팡 가격 보기">쿠팡가 보기${chev}</a>`:'<span class="mk"><small>인터넷 연결 시<br>쿠팡가 확인</small></span>';
+const mk=uk?`<span class="mk"><b>쿠팡 ${won(uk)}</b><small>${op?(op>uk?'코스트코보다 '+won(op-uk)+'↓':op<uk?'코스트코가 '+won(uk-op)+' 쌈':'가격 같음'):'직접 입력한 가격'}</small></span>`:p?`<span class="mk"><b>쿠팡 ${won(p.k)}</b><small>${dd>0?st(p)+'보다 '+won(dd)+'↓':dd<0?st(p)+'가 '+won(-dd)+' 쌈':'가격 같음'}</small></span>`:ak?`<a class="mk mlink kp" href="${esc(ak.url)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 쿠팡 상품 보기"><b>쿠팡 ${won(ak.price)}${chev}</b>${op?`<small>${op>ak.price?'코스트코보다 '+won(op-ak.price)+'↓':op<ak.price?'코스트코가 '+won(ak.price-op)+' 쌈':'가격 같음'}</small>`:''}</a>`:online()&&!inFrame&&!x._tried?'<span class="mk"><small>쿠팡가 확인 중…</small></span>':online()?`<a class="mk mlink" href="https://www.coupang.com/np/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 쿠팡 가격 보기">쿠팡가 보기${chev}</a>`:'<span class="mk"><small>인터넷 연결 시<br>쿠팡가 확인</small></span>';
 const nm=p?`<button class="nm" type="button" data-mopen="${p.no}"><span>${esc(x.name)}</span>${info}</button>`:`<button class="nm" type="button" data-mman="${x.id}"><span>${esc(x.name)}</span>${info}</button>`;
-return `<div class="mi${x.done?' done':''}"><label><input type="checkbox" data-mchk="${x.id}" ${x.done?'checked':''} aria-label="${esc(x.name)} 샀어요"></label>${nm}${x.done?'':mk}<button class="rm" type="button" data-mdel="${x.id}">빼기</button></div>`;}).join(''):'<p class="empty" style="padding:12px 0">장 보기 전에 살 것을 적어두세요. 마트찍싸에 있는 상품이면 쿠팡 가격도 바로 보여드려요.</p>';
-$('mSum').hidden=!known;$('mSum').textContent=`가격을 아는 상품 ${known}개 · 쿠팡 예상 합계 ${won(sum)}`;
-$('mClear').hidden=!memo.some(x=>x.done);}
+return `<div class="mi${x.done?' done':''}"><label><input type="checkbox" data-mchk="${x.id}" ${x.done?'checked':''} aria-label="${esc(x.name)} 샀어요"></label>${nm}${x.done?'':mk}<button class="rm x" type="button" data-mdel="${x.id}" aria-label="${esc(x.name)} 지우기">✕</button></div>`;}).join(''):'<p class="empty" style="padding:12px 0">장 보기 전에 살 것을 적어두세요. 마트찍싸에 있는 상품이면 쿠팡 가격도 바로 보여드려요.</p>';
+$('mSum').hidden=!known;$('mSum').textContent=`쿠팡 가격을 아는 상품 ${known}개 · 쿠팡 예상 합계 ${won(sum)}`;
+$('mClear').hidden=!memo.some(x=>x.done);kpRun();}
 $('mForm').addEventListener('submit',e=>{e.preventDefault();const v=$('mIn').value.trim();if(!v)return;v.split(/[,，]/).map(s=>s.trim()).filter(Boolean).slice(0,20).forEach((n,i)=>memo.push({id:Date.now()+i,name:n.slice(0,60),done:false}));$('mIn').value='';saveMemo();renderMemo();});
 $('mList').addEventListener('click',e=>{const d=e.target.closest('[data-mdel]');if(d){memo=memo.filter(x=>x.id!==+d.dataset.mdel);saveMemo();renderMemo();return;}const mm=e.target.closest('[data-mman]');if(mm){const x=memo.find(y=>y.id===+mm.dataset.mman);if(x){const op=ONLINE[x.name]||0;cur=null;show('home');renderScanResult({store:op?'코스트코':mart,name:x.name,price_for_everyone:op});setTimeout(()=>$('scanResult').scrollIntoView({behavior:'smooth',block:'center'}),50);}return;}
 const o=e.target.closest('[data-mopen]');if(o){cur=P.find(p=>p.no===o.dataset.mopen);if(cur){renderDetail();show('detail');}}});
@@ -671,7 +678,7 @@ vw.addEventListener('click',tap);vw.addEventListener('keydown',e=>{if(e.key==='E
 vmsg('가격표를 촬영해주세요','박스를 누르면 카메라가 켜져요');
 try{navigator.permissions&&navigator.permissions.query({name:'camera'}).then(s=>{if(s.state==='granted')startLive();}).catch(()=>{});}catch(e){}}
 document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderStatus();});
-const APP_V='1796287068';
+const APP_V='1796287284';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
