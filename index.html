@@ -601,7 +601,8 @@ try{const a=await askAI(await shrink(f));const m=matchAI(a,code);
 if(m){done();vmsg('찾았어요!',m.name);openRecognized(m,a);return;}
 if(a&&a.name){done();vmsg('가격표를 읽었어요','아래에서 결과를 확인하세요');renderScanResult(a);return;}
 if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
-vmsg('가격표를 찾지 못했어요',HINT[mart].replace('찍어주세요','다시 찍어주세요'));return;}
+const ap=a&&(num(a.final_price)||num(a.price_for_everyone)||num(a.regular_price));if(ap){done();vmsg('가격은 읽었어요','상품명이 사진에서 잘렸어요. 아래에 상품명만 넣어주세요');showManual({price:ap});setTimeout(()=>{$('scanResult').scrollIntoView({behavior:'smooth',block:'center'});$('manName').focus();},50);return;}
+vmsg('가격표를 찾지 못했어요',HINT[mart].replace('찍어주세요','다시 찍어주세요'));showManual();return;}
 catch(err){if(!sampleP){/* 서버 AI 실패 → 아래 무료 OCR로 */}else{if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
 const c=err&&err.code;vmsg(c==='rate_limited'?'잠시 후 다시 시도해 주세요':c==='timeout'||(err&&err.name==='AbortError')?'인식이 오래 걸려요':c==='not_granted'?'AI 인식 사용이 허락되지 않았어요':'지금은 AI 인식을 쓸 수 없어요','다시 찍거나 아래에 제품명을 입력해주세요');$('q').focus();return;}}}
 if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
