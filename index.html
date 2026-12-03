@@ -117,7 +117,15 @@ h2{margin:0;font-size:15px;font-weight:700}
 .notice{display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% - 32px);border:0;text-align:left;cursor:pointer;background:var(--soft);color:var(--blueText);font-weight:700;font-size:14px}
 .pthumb{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:none}
 .chk{flex:none;height:40px;padding:0 12px;font-size:13px}
-.best{margin:12px 0 6px}.best small{display:block;font-size:12px;color:var(--mute);margin-bottom:8px}
+.best{margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.bhead{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.chips.sm button{min-height:36px;font-size:13px;padding:0 12px}
+.rk{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rk .no{width:24px;flex:none;text-align:center;font-size:17px;font-weight:800;color:var(--blueText)}
+.rk .rn{flex:1;display:flex;flex-direction:column;gap:1px}.rk .rn b{font-size:15px;font-weight:700}.rk .rn small{font-size:12px;color:var(--mute)}
+.rk .add{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--blueText);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.rk .add[aria-pressed=true]{background:var(--btn);color:#fff;font-size:18px}
+.best .src{display:block;margin-top:8px;font-size:12px;color:var(--mute)}
 .mform{display:flex;gap:8px;margin:10px 0 4px}
 .mform input{flex:1;height:48px;border-radius:12px;border:0;background:var(--bg);padding:0 14px;font-size:16px}
 .mform .btn{flex:none;height:48px;padding:0 18px}
@@ -221,7 +229,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>사야 할 것</h2><small id="mCount" style="font-size:12px;color:var(--mute)"></small></div>
 <p class="hint" id="mWarn" style="text-align:left;color:light-dark(#D22030,#FF8A8A);font-weight:700;margin-top:8px" hidden>이 화면에서는 메모가 저장되지 않아요. 개인정보 보호(시크릿) 모드이거나 Claude 미리보기에서는 창을 닫으면 지워질 수 있어요. zzicssa.com을 사파리·크롬 일반 모드로 열어주세요.</p>
 <form id="mForm" class="mform"><input id="mIn" type="text" placeholder="예: 우유, 물티슈, 견과류" aria-label="사야 할 것 추가" maxlength="60" autocomplete="off"><button class="btn p" type="submit">추가</button></form>
-<div class="best"><small>코스트코 온라인몰 판매 TOP · 코스트코 공식 집계(2026년 1~4월) · 누르면 담겨요</small><div class="chips" id="mBest"></div><small style="margin-top:14px">SNS·블로그에서 입소문 난 매장 꿀템</small><div class="chips" id="mBest2"></div></div>
+<div class="best"><div class="bhead"><h2>추천 상품</h2><div class="chips sm" id="mTab"><button type="button" data-tab="on">온라인 판매 TOP</button><button type="button" data-tab="sns">매장 입소문 TOP</button></div></div><div id="mBest"></div><small class="src" id="mSrc"></small></div>
 <div id="mList"></div>
 <p class="saveline" id="mSum" hidden></p>
 <div style="text-align:right"><button class="rm" type="button" id="mClear" hidden>다 산 항목 지우기</button></div>
@@ -389,15 +397,19 @@ function missed(it){const p=matchAI({name:it.name},null);if(!p)return null;const
 let memo=[];try{memo=JSON.parse(localStorage.getItem('coco-memo')||'[]').filter(x=>x&&x.id&&typeof x.name==='string');}catch(e){memo=[];}
 const saveMemo=()=>{try{localStorage.setItem('coco-memo',JSON.stringify(memo));}catch(e){}};
 const canStore=(()=>{try{localStorage.setItem('_zt','1');const ok=localStorage.getItem('_zt')==='1';localStorage.removeItem('_zt');return ok;}catch(e){return false;}})();
-const BEST=['커클랜드 3겹 화장지 30롤','콜게이트 치약 250g×5','커클랜드 생수 2L×36','올리탈리아 유기농 올리브유 1L','커클랜드 종이타월 12롤','햇반 210g×18','커클랜드 울트라클린 팩세제 140팩','커클랜드 무염 믹스넛 1.13kg','칠레 블루베리 1kg×2','비비고 왕교자 1.925kg×2'];
+const BEST=['콜게이트 치약 250g×5','커클랜드 3겹 화장지 30롤','커클랜드 생수 2L×36','올리탈리아 유기농 올리브유 1L','커클랜드 종이타월 12롤','햇반 210g×18','커클랜드 울트라클린 팩세제 140팩','커클랜드 무염 믹스넛 1.13kg','칠레 블루베리 1kg×2','비비고 왕교자 1.925kg×2'];
 const ONLINE={'커클랜드 3겹 화장지 30롤':25990,'콜게이트 치약 250g×5':20990,'커클랜드 생수 2L×36':20990,'올리탈리아 유기농 올리브유 1L':22990,'커클랜드 종이타월 12롤':29990,'햇반 210g×18':24490,'커클랜드 울트라클린 팩세제 140팩':23490,'커클랜드 무염 믹스넛 1.13kg':27990,'칠레 블루베리 1kg×2':19990,'비비고 왕교자 1.925kg×2':32990};
 const BEST2=['게살','커클랜드 그릭요거트','우삼겹 낙곱새 밀키트','로티세리 치킨','양념 소불고기','수플레 치즈케익','부추고기순대'];
 const bestClick=e=>{const b=e.target.closest('[data-best]');if(!b)return;const n=b.dataset.best;const ex=memo.find(x=>x.name===n);if(ex){memo=memo.filter(x=>x!==ex);}else memo.push({id:Date.now(),name:n,done:false});saveMemo();renderMemo();};
-$('mBest').addEventListener('click',bestClick);$('mBest2').addEventListener('click',bestClick);
+let bestTab='on';
+$('mBest').addEventListener('click',bestClick);
+$('mTab').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;bestTab=b.dataset.tab;renderMemo();});
 function renderMemo(){
 $('mWarn').hidden=canStore;
-const chip=n=>`<button type="button" data-best="${esc(n)}" aria-pressed="${memo.some(x=>x.name===n)}">${memo.some(x=>x.name===n)?'✓ ':'+ '}${esc(n)}</button>`;$('mBest2').innerHTML=BEST2.map(chip).join('');
-$('mBest').innerHTML=BEST.map(n=>`<button type="button" data-best="${esc(n)}" aria-pressed="${memo.some(x=>x.name===n)}">${memo.some(x=>x.name===n)?'✓ ':'+ '}${esc(n)}</button>`).join('');
+const has=n=>memo.some(x=>x.name===n),list=bestTab==='sns'?BEST2:BEST;
+document.querySelectorAll('#mTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===bestTab));
+$('mBest').innerHTML=list.map((n,i)=>`<div class="rk"><span class="no">${i+1}</span><div class="rn"><b>${esc(n)}</b><small>${ONLINE[n]?'코스트코 온라인 '+won(ONLINE[n]):'매장 전용 · 쿠팡가 비교 가능'}</small></div><button class="add" type="button" data-best="${esc(n)}" aria-pressed="${has(n)}" aria-label="${esc(n)} ${has(n)?'빼기':'메모에 담기'}">${has(n)?'✓':'+'}</button></div>`).join('');
+$('mSrc').textContent=bestTab==='sns'?'SNS·블로그 입소문 순위 기사 기준':'코스트코 온라인몰 공식 판매 집계(2026년 1~4월) 순서 · 가격은 12월 3일 온라인몰 기준';
 const left=memo.filter(x=>!x.done).length;
 $('mCount').textContent=memo.length?`${memo.length}개 중 ${left}개 남음`:'';
 let known=0,sum=0;
