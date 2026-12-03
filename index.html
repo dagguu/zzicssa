@@ -542,8 +542,10 @@ cur=Object.assign({},p,{c:price,note});renderDetail();show('detail');}
 let userK={};try{userK=JSON.parse(localStorage.getItem('coco-userk')||'{}')||{};}catch(e){userK={};}
 const saveUserK=()=>{try{localStorage.setItem('coco-userk',JSON.stringify(userK));}catch(e){}};
 function qtyOf(name){const t=String(name||'').toLowerCase().replace(/\([^)]*[a-z][^)]*\)/g,' ').replace(/,/g,' ');
-const m=t.match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|m)(?![a-z가-힣])/);let base=null,v=0;
-if(m){v=parseFloat(m[1]);const u=m[2];base=u==='kg'||u==='g'?'g':u==='l'||u==='ml'?'ml':'m';if(u==='kg'||u==='l')v*=1000;}
+const MRE=/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|m)(?![a-z가-힣])/;const cv=(n,u)=>{let x=parseFloat(n);if(u==='kg'||u==='l')x*=1000;return [u==='kg'||u==='g'?'g':u==='l'||u==='ml'?'ml':'m',x];};
+let m=t.match(/(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|m)(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|m))+)(?![a-z가-힣])/);let base=null,v=0;
+if(m){m[0].split('+').forEach(part=>{const q=part.match(MRE);if(q){const [b2,x]=cv(q[1],q[2]);if(!base)base=b2;if(b2===base)v+=x;}});}
+else{m=t.match(MRE);if(m){[base,v]=cv(m[1],m[2]);}}
 let mult=1,cnt=0;const re=/(?:[x×*]\s*)?(\d+)\s*(개입|개|포|입|팩|병|캔|봉|매|롤|정|캡슐|구)(?![가-힣])|[x×*]\s*(\d+)/g;let r;const rest=m?t.replace(m[0],' '):t;
 while((r=re.exec(rest))){const n=parseInt(r[1]||r[3],10);if(n>0&&n<10000){mult*=n;cnt++;}}
 if(base)return {base,total:v*mult};if(cnt)return {base:'개',total:mult};return null;}
@@ -600,7 +602,7 @@ const qtys=n=>(String(n).toLowerCase().replace(/\s/g,'').match(/\d+(?:\.\d+)?(?:
 function kScore(name,it){const a=kq(name).toLowerCase(),b=String(it.name).toLowerCase().replace(/\s/g,'');
 const toks=a.split(' ').filter(t=>t.length>=2&&!/^\d/.test(t)&&!/^x$/i.test(t));if(!toks.length)return 0;
 let hit=0;toks.forEach(t=>{if(b.includes(t)){hit++;return;}const g=[];for(let k=0;k<t.length-1;k++)g.push(t.slice(k,k+2));const f=g.length?g.filter(x=>b.includes(x)).length/g.length:0;if(f>=0.6)hit+=f;});
-let sc=hit/toks.length;const qa=qtys(a),qb=qtys(b);qa.forEach(q=>{const u=q.replace(/[\d.]/g,'');const other=qb.filter(x=>x.replace(/[\d.]/g,'')===u);if(other.length&&!other.includes(q))sc-=0.5;});return sc;}
+let sc=hit/toks.length;const A=qtyOf(name),B=qtyOf(it.name);if(A&&!B)sc-=0.3;else if(A&&B&&A.base===B.base){const r=A.total/B.total;if(r>2.5||r<0.4)sc-=0.5;}else{const qa=qtys(a),qb=qtys(b);qa.forEach(q=>{const u=q.replace(/[\d.]/g,'');const other=qb.filter(x=>x.replace(/[\d.]/g,'')===u);if(other.length&&!other.includes(q))sc-=0.5;});}return sc;}
 async function fetchK(q){const key=kq(q);if(key in kCache)return kCache[key];try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'price',q:key})}),12000);const d=r.ok?await r.json():null;const items=(d&&d.items||[]).filter(x=>num(x.price)>0).map(x=>Object.assign(x,{score:kScore(q,x)})).sort((a,b)=>b.score-a.score);kCache[key]=items;return items;}catch(e){kCache[key]=[];return [];}}
 function renderScanResult(a){
 const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price),store=String(a.store||mart),key=norm(a.name),mine=num(userK[key]),auto=a._k||null,uk=mine||(auto?num(auto.price):0);
