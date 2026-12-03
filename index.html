@@ -463,12 +463,12 @@ return `<div class="card rc"><div class="rch"><span><b>${esc(r.store||'마트')}
 async function readReceipt(f,pid){
 bStat('2초만 기다려주세요. AI가 영수증을 읽고 있어요…');
 if(online()&&!sampleP&&window.claude&&claude.use){try{sampleP=await withTimeout(claude.use('sample'),6000);}catch(e){sampleP=null;}}
-if(!online()||!sampleP){if(!pid){const img=await toData(await shrink(f,900));if(img){book.push({id:Date.now(),t:Date.now(),status:'pending',img});saveBook();}}renderBook();bStat(!online()?'인터넷이 안 터지는 위치예요. 영수증 사진을 저장해 뒀으니, 위치를 옮겨서 "지금 읽기"를 눌러주세요.':'이 화면에서는 AI 인식을 쓸 수 없어요. 사진은 저장해 뒀어요.');return;}
+if(!online()||(!sampleP&&inFrame)){if(!pid){const img=await toData(await shrink(f,900));if(img){book.push({id:Date.now(),t:Date.now(),status:'pending',img});saveBook();}}renderBook();bStat(!online()?'인터넷이 안 터지는 위치예요. 영수증 사진을 저장해 뒀으니, 위치를 옮겨서 "지금 읽기"를 눌러주세요.':'이 화면에서는 AI 인식을 쓸 수 없어요. 사진은 저장해 뒀어요.');return;}
 const slow=setTimeout(()=>bStat('조금만 더 기다려주세요. 품목이 많으면 시간이 걸려요…'),5000);
 try{
 const prompt='한국 마트 영수증 사진을 읽어 주세요. 다른 말 없이 JSON 객체 하나로만 답하세요. 키: store(가게 이름, 예: "코스트코 양재점"), date("YYYY-MM-DD" 또는 null), items(배열, 각 원소는 name(품목명), qty(수량 숫자, 모르면 1), price(그 줄에 실제로 낸 금액 숫자)), discount(영수증 전체 할인 합계 숫자, 없으면 0), total(최종 결제 금액 숫자). 영수증이 아니면 items를 빈 배열로 하세요.';
 const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),60000);
-let v;try{v=await withTimeout(sampleP.json(prompt,{images:[await shrink(f,1800)],modelTier:'default',signal:ac.signal}),62000);}finally{clearTimeout(tm);}
+let v;try{v=sampleP?await withTimeout(sampleP.json(prompt,{images:[await shrink(f,1800)],modelTier:'default',signal:ac.signal}),62000):await askWorker(await shrink(f,1800),'receipt');}finally{clearTimeout(tm);}
 if(typeof v==='string'){try{v=JSON.parse(v.replace(/```json|```/g,'').trim());}catch(e){v=null;}}
 const items=v&&Array.isArray(v.items)?v.items.filter(it=>it&&it.name).map(it=>({name:String(it.name).slice(0,80),qty:num(it.qty)||1,price:num(it.price)})):[];
 if(!items.length){bStat('영수증을 읽지 못했어요. 글자가 잘 보이게 다시 찍어주세요.');return;}
@@ -495,7 +495,12 @@ async function readBarcode(f){
 if('BarcodeDetector' in window){try{const bd=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});const r=await bd.detect(await createImageBitmap(f));if(r[0])return r[0].rawValue;}catch(e){}}
 if(window.ZXing&&ZXing.BrowserMultiFormatReader){let url='';try{const h=new Map();h.set(ZXing.DecodeHintType.TRY_HARDER,true);h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.CODE_128]);url=URL.createObjectURL(await shrink(f,1600));const res=await withTimeout(new ZXing.BrowserMultiFormatReader(h).decodeFromImageUrl(url),8000);return res&&res.getText?res.getText():null;}catch(e){return null;}finally{if(url)URL.revokeObjectURL(url);}}
 return null;}
+const AI_URL='https://zzicssa-ai.eun901002.workers.dev/';
+async function askWorker(blob,kind){const du=await toData(blob);const b64=du.slice(du.indexOf(',')+1);const ac=new AbortController();const t=setTimeout(()=>ac.abort(),50000);
+try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,mediaType:'image/jpeg',kind}),signal:ac.signal});
+if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'ai_error'};const d=await r.json();return d&&d.result&&typeof d.result==='object'?d.result:null;}finally{clearTimeout(t);}}
 async function askAI(img){
+if(!sampleP)return await askWorker(img,'tag');
 const prompt='한국 창고형 마트(코스트코, 트레이더스 등) 가격표 사진을 읽어 주세요. 다른 말 없이 JSON 객체 하나로만 답하세요. 키: store("코스트코"|"트레이더스"|"기타"|null), name(상품명과 용량, 예: "라카나스타 멀티그레인 또띠아 320g*3입"), item_no(상품번호 숫자 문자열 또는 null), barcode(바코드 아래 숫자 문자열 또는 null), regular_price(정가 숫자 또는 null), final_price(가장 크게 표시된 최종가 숫자 또는 null), discount_condition(포인트 적립·카드·회원 조건 할인이면 그 설명, 아니면 null), price_for_everyone(포인트나 카드 조건 없이 누구나 내는 가격 숫자), event_period(행사기간 원문 또는 null). 가격표가 아니라 상품 포장 사진이면 포장에 적힌 상품명과 바코드 숫자를 읽고 가격 키는 null로 하세요. 상품을 전혀 알아볼 수 없을 때만 name을 null로 하세요.';
 const ac=new AbortController();const t=setTimeout(()=>ac.abort(),40000);
 let v;try{v=await withTimeout(sampleP.json(prompt,{images:[img],modelTier:'default',signal:ac.signal}),42000);}catch(e){if(e&&e.code==='not_granted')sampleP=null;throw e;}finally{clearTimeout(t);}
@@ -582,14 +587,14 @@ loading('바코드와 가격표를 읽고 있어요');
 const code=await readBarcode(f);const p=code?P.find(x=>x.bc===code):null;
 if(code){$('q').value=code;renderResults();}
 if(online()&&!sampleP&&window.claude&&claude.use){try{sampleP=await withTimeout(claude.use('sample'),6000);}catch(e){sampleP=null;}}
-if(online()&&sampleP){
+if(online()&&(sampleP||!inFrame)){
 try{const a=await askAI(await shrink(f));const m=matchAI(a,code);
 if(m){done();vmsg('찾았어요!',m.name);openRecognized(m,a);return;}
 if(a&&a.name){done();vmsg('가격표를 읽었어요','아래에서 결과를 확인하세요');renderScanResult(a);return;}
 if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
 vmsg('가격표를 찾지 못했어요','상품번호와 가격이 잘 보이게 다시 찍어주세요');return;}
-catch(err){if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
-const c=err&&err.code;vmsg(c==='rate_limited'?'잠시 후 다시 시도해 주세요':c==='timeout'||(err&&err.name==='AbortError')?'인식이 오래 걸려요':c==='not_granted'?'AI 인식 사용이 허락되지 않았어요':'지금은 AI 인식을 쓸 수 없어요','다시 찍거나 아래에 제품명을 입력해주세요');$('q').focus();return;}}
+catch(err){if(!sampleP){/* 서버 AI 실패 → 아래 무료 OCR로 */}else{if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
+const c=err&&err.code;vmsg(c==='rate_limited'?'잠시 후 다시 시도해 주세요':c==='timeout'||(err&&err.name==='AbortError')?'인식이 오래 걸려요':c==='not_granted'?'AI 인식 사용이 허락되지 않았어요':'지금은 AI 인식을 쓸 수 없어요','다시 찍거나 아래에 제품명을 입력해주세요');$('q').focus();return;}}}
 if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
 if(!sampleP&&!inFrame){loading('가격표 글자를 읽고 있어요 · 처음 한 번은 조금 걸려요');const o=await tryOCR(f);
 if(o){const m=matchAI({name:o.name,item_no:o.item_no,barcode:o.barcode||code},code);
