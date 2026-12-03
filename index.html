@@ -510,7 +510,7 @@ try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'applicati
 if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'ai_error'};const d=await r.json();return d&&d.result&&typeof d.result==='object'?d.result:null;}finally{clearTimeout(t);}}
 async function askAI(img){
 if(!sampleP)return await askWorker(img,'tag');
-const prompt='한국 창고형 마트(코스트코, 트레이더스 등) 가격표 사진을 읽어 주세요. 다른 말 없이 JSON 객체 하나로만 답하세요. 키: store("코스트코"|"트레이더스"|"기타"|null), name(상품명과 용량, 예: "라카나스타 멀티그레인 또띠아 320g*3입"), item_no(상품번호 숫자 문자열 또는 null), barcode(바코드 아래 숫자 문자열 또는 null), regular_price(정가 숫자 또는 null), final_price(가장 크게 표시된 최종가 숫자 또는 null), discount_condition(포인트 적립·카드·회원 조건 할인이면 그 설명, 아니면 null), price_for_everyone(포인트나 카드 조건 없이 누구나 내는 가격 숫자), event_period(행사기간 원문 또는 null). 가격표가 아니라 상품 포장 사진이면 포장에 적힌 상품명과 바코드 숫자를 읽고 가격 키는 null로 하세요. 상품을 전혀 알아볼 수 없을 때만 name을 null로 하세요.';
+const prompt='한국 창고형 마트(코스트코, 트레이더스 등) 가격표 사진을 읽어 주세요. 다른 말 없이 JSON 객체 하나로만 답하세요. 키: store("코스트코"|"트레이더스"|"기타"|null), name(상품명과 용량, 예: "크리넥스 3겹 화장지 30m*30롤"), item_no(상품번호 숫자 문자열 또는 null), barcode(바코드 아래 숫자 문자열 또는 null), regular_price(정가 숫자 또는 null), final_price(가장 크게 표시된 최종가 숫자 또는 null), discount_condition(포인트 적립·카드·회원 조건 할인이면 그 설명, 아니면 null), price_for_everyone(포인트나 카드 조건 없이 누구나 내는 가격 숫자), event_period(행사기간 원문 또는 null). 가격표가 아니라 상품 포장 사진이면 포장에 적힌 상품명과 바코드 숫자를 읽고 가격 키는 null로 하세요. 상품을 전혀 알아볼 수 없을 때만 name을 null로 하세요.';
 const ac=new AbortController();const t=setTimeout(()=>ac.abort(),40000);
 let v;try{v=await withTimeout(sampleP.json(prompt,{images:[img],modelTier:'default',signal:ac.signal}),42000);}catch(e){if(e&&e.code==='not_granted')sampleP=null;throw e;}finally{clearTimeout(t);}
 if(typeof v==='string'){try{v=JSON.parse(v.replace(/```json|```/g,'').trim());}catch(e){v=null;}}
