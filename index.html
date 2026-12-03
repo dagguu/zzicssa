@@ -270,7 +270,6 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <script>
 {
 const P=[
-{no:'200001',store:'트레이더스',bc:'8809389603213',name:'라카나스타 멀티그레인 또띠아 320g × 3입',q:960,per:100,u:'100g',c:9980,k:8990,h:[9900,9500,9990,8990,9300,9900,9500,8790,9200,8990]},
 {no:'100001',name:'견과류 믹스 1.13kg',q:1130,per:100,u:'100g',c:18990,k:16690,h:[18900,18900,17900,19200,19200,17500,15990,17900,18500,16690]},
 {no:'100002',name:'냉동 블루베리 2.27kg',q:2270,per:100,u:'100g',c:15990,k:20090,h:[21500,20900,19990,21900,22500,20500,19990,20900,21500,20090]},
 {no:'100003',name:'키친타월 12롤',q:12,per:1,u:'1롤',c:21990,k:18890,h:[20900,19900,21500,19900,18500,20900,19900,18890,19500,18890]},
@@ -308,7 +307,7 @@ function renderResults(){
 const raw=$('q').value.trim(),q=raw.replace(/\s/g,'').toLowerCase();
 const MP=P.filter(p=>st(p)===mart),r=q?P.filter(p=>p.name.replace(/\s/g,'').toLowerCase().includes(q)||p.no.includes(q)||(p.bc||'').includes(q)||st(p).includes(q)).sort((a,b)=>(st(b)===mart)-(st(a)===mart)):MP;
 $('listTitle').textContent=q?`검색 결과 ${r.length}개`:mart+' 자주 찾는 상품';
-$('results').innerHTML=r.length?r.map(p=>`<button class="row" data-no="${p.no}"><span><b>${esc(p.name)}</b><small>${st(p)} ${won(p.c)} · 상품번호 ${p.no}</small></span>${tag(p)}</button>`).join(''):`<div class="empty"><p style="margin:0 0 10px">마트찍싸에 아직 등록되지 않은 상품이에요.</p>${online()?`<a class="btn p" href="https://www.coupang.com/np/search?q=${encodeURIComponent(raw)}" target="_blank" rel="noopener">쿠팡에서 “${esc(raw)}” 검색하기</a>`:'<small>인터넷이 연결되면 쿠팡에서 바로 찾아볼 수 있어요.</small>'}</div>`;
+$('results').innerHTML=!q&&!r.length?`<p class="empty">아직 등록된 ${mart} 상품이 없어요.<br>가격표를 찍으면 쿠팡 가격과 바로 비교해 드려요.</p>`:r.length?r.map(p=>`<button class="row" data-no="${p.no}"><span><b>${esc(p.name)}</b><small>${st(p)} ${won(p.c)} · 상품번호 ${p.no}</small></span>${tag(p)}</button>`).join(''):`<div class="empty"><p style="margin:0 0 10px">마트찍싸에 아직 등록되지 않은 상품이에요.</p>${online()?`<a class="btn p" href="https://www.coupang.com/np/search?q=${encodeURIComponent(raw)}" target="_blank" rel="noopener">쿠팡에서 “${esc(raw)}” 검색하기</a>`:'<small>인터넷이 연결되면 쿠팡에서 바로 찾아볼 수 있어요.</small>'}</div>`;
 }
 function renderDetail(){
 const p=cur,d=diff(p),on=online();
