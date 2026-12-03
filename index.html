@@ -173,6 +173,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 .kfix{margin-top:10px}.kfix summary{font-size:13px;color:var(--sub);cursor:pointer;padding:6px 0}.kload{display:flex;align-items:center;gap:6px}.spin.dark{display:inline-block;width:14px;height:14px;margin:0;border-width:2px;border-color:rgba(0,0,0,.15);border-top-color:var(--blue)}
 .kpick{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}.kpick>b{font-size:14px;margin-bottom:2px}.kpick .row{padding:10px 0}.linkbtn{border:0;background:none;padding:0;color:var(--blueText);font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer}
 .row>span:first-child{min-width:0}.row .tag{flex:none;white-space:nowrap}
+nav button[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -186,6 +187,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <div class="mart" id="martSel" role="group" aria-label="마트 선택"><button type="button" data-mart="코스트코">코스트코</button><button type="button" data-mart="트레이더스">트레이더스</button></div>
 <p class="lead" id="lead"></p>
 <button class="card notice" id="pendNote" type="button" hidden></button>
+<div class="card" id="lPend" hidden></div>
 <div class="card scan">
 <label class="viewer" id="viewer" for="cam">
 <b class="c" style="top:18px;left:18px;border-width:4px 0 0 4px;border-top-left-radius:10px"></b><b class="c" style="top:18px;right:18px;border-width:4px 4px 0 0;border-top-right-radius:10px"></b><b class="c" style="bottom:18px;left:18px;border-width:0 0 4px 4px;border-bottom-left-radius:10px"></b><b class="c" style="bottom:18px;right:18px;border-width:0 4px 4px 0;border-bottom-right-radius:10px"></b>
@@ -223,7 +225,6 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <section class="view" id="vList" hidden>
 <div style="padding:4px 20px 12px"><h1 style="margin:0;font-size:22px;font-weight:800">쿠팡 장바구니</h1><p style="margin:2px 0 0;font-size:13px;color:var(--sub)" id="lCount"></p></div>
 <div class="card banner" id="lBanner"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.6a10 10 0 0 1 5-2.5M19 12.6a10 10 0 0 0-2.3-1.7M12 20h.01"/></svg><span>지금은 인터넷이 안 돼요. 연결되면 바로 쿠팡으로 이어서 볼 수 있어요. 장보기 계속하세요!</span></div>
-<div class="card" id="lPend" hidden></div>
 <div class="card" id="lItems"></div>
 <div class="card total" id="lTotal"><span style="font-size:14px;font-weight:700">쿠팡에서 사면</span><span id="lSum"></span></div>
 <div class="btns" id="lBtns"></div>
@@ -266,7 +267,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 
 <nav><div>
 <button id="tHome" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg>비교하기</button>
-<button id="tList"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6"/></svg><span id="tListLabel">장바구니</span></button>
+<button id="tList" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6"/></svg><span id="tListLabel">장바구니</span></button>
 <button id="tMemo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg>메모</button>
 <button id="tBook"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>가계부</button>
 </div></nav>
@@ -367,7 +368,7 @@ $('lCount').textContent=nAll?[items.length?`담은 상품 ${items.length}개`:''
 const hm=d=>{const x=new Date(d);return x.getHours()+':'+String(x.getMinutes()).padStart(2,'0');};
 $('lPend').hidden=!pend.length;
 $('lPend').innerHTML=pend.length?`<h2>확인 대기 ${pend.length}개</h2><p style="margin:2px 0 4px;font-size:13px;color:var(--sub)">${on?'인터넷이 연결됐어요. 지금 확인해 보세요!':'인터넷이 되는 곳으로 옮기면 확인할 수 있어요.'}</p>`+pend.map(x=>`<div class="row" style="cursor:default"><span style="display:flex;gap:12px;align-items:center"><img class="pthumb" src="${x.img}" alt="찍어둔 상품 사진"><span><b>찍어둔 상품</b><small>${x.code?'바코드 '+esc(x.code):'사진만 저장됨'} · ${hm(x.t)}</small></span></span><span style="display:flex;gap:4px;align-items:center;flex:none">${on?`<button class="btn p chk" type="button" data-chk="${x.id}">지금 확인</button>`:''}<button class="rm" type="button" data-rmp="${x.id}">빼기</button></span></div>`).join(''):'';
-$('pendNote').hidden=!(on&&pend.length);$('pendNote').innerHTML=`<span>인터넷이 연결됐어요! 찍어둔 상품 ${pend.length}개를 확인해 보세요</span>${chev}`;
+$('pendNote').hidden=true;$('pendNote').innerHTML=`<span>인터넷이 연결됐어요! 찍어둔 상품 ${pend.length}개를 확인해 보세요</span>${chev}`;
 $('lItems').hidden=!items.length&&!!pend.length;
 $('lBanner').hidden=on||!items.length;
 $('lItems').innerHTML=items.length?items.map(p=>`<div class="row" style="cursor:default"><span><b>${esc(p.name)}</b><small>${st(p)} ${won(p.c)} → 쿠팡 ${won(p.k)}</small></span><span style="display:flex;align-items:center;gap:4px;flex:none">${on?`<a class="amt" href="${coupangUrl(p)}" target="_blank" rel="noopener" aria-label="${esc(p.name)} 쿠팡에서 보기">-${won(diff(p))}${chev}</a>`:`<b class="amt">-${won(diff(p))}</b>`}<button class="rm" data-rm="${p.no}" aria-label="${esc(p.name)} 빼기">빼기</button></span></div>`).join(''):'<p class="empty">마트에서 쿠팡이 더 싼 상품을 담아보세요.</p>';
@@ -388,7 +389,7 @@ window.scrollTo(0,0);
 }
 $('results').addEventListener('click',e=>{const rc=e.target.closest('[data-rc]');if(rc){const x=recent[+rc.dataset.rc];if(x){$('scanResult').hidden=true;renderScanResult({store:x.store,name:x.name,price_for_everyone:x.c,_k:x.k&&x.url?{name:x.kn||x.name,price:x.k,url:x.url}:null});setTimeout(()=>$('scanResult').scrollIntoView({behavior:'smooth',block:'center'}),50);}return;}const r=e.target.closest('[data-no]');if(!r)return;cur=P.find(p=>p.no===r.dataset.no);renderDetail();show('detail');});
 $('lPend').addEventListener('click',e=>{const r=e.target.closest('[data-rmp]');if(r){removePend(+r.dataset.rmp);return;}const c=e.target.closest('[data-chk]');if(!c)return;const x=pend.find(y=>y.id===+c.dataset.chk);if(!x)return;cur=null;show('home');recognize(dataToBlob(x.img),x.id);});
-$('pendNote').onclick=()=>show('list');
+$('pendNote').onclick=()=>$('lPend').scrollIntoView({behavior:'smooth',block:'center'});
 $('lItems').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;cart=cart.filter(n=>n!==b.dataset.rm);save();renderList();});
 $('q').addEventListener('input',renderResults);
 $('back').onclick=()=>show('home');
@@ -603,8 +604,8 @@ const toData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.res
 const dataToBlob=d=>{const i=d.indexOf(',');const m=(d.slice(0,i).match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(d.slice(i+1));const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:m});};
 function removePend(id){pend=pend.filter(x=>x.id!==id);savePend();renderList();}
 function offerPend(f,code){
-$('scanResult').innerHTML='<div class="res"><b>사진을 장바구니에 담아둘까요?</b><p>인터넷이 되는 곳에서 장바구니를 열면 바로 비교할 수 있어요.</p><button class="btn p" id="bPend" type="button">장바구니에 담기</button></div>';$('scanResult').hidden=false;
-$('bPend').onclick=async()=>{const b=$('bPend');b.disabled=true;b.textContent='담는 중…';const img=await toData(await shrink(f,640));if(!img){b.disabled=false;b.textContent='장바구니에 담기';return;}pend.push({id:Date.now(),img,code:code||'',t:Date.now()});savePend();renderList();b.textContent='담았어요 ✓';vmsg('장바구니에 담았어요','인터넷이 되는 곳에서 장바구니를 열어 확인하세요');};}
+$('scanResult').innerHTML='<div class="res"><b>사진을 저장해둘까요?</b><p>인터넷이 되는 곳에서 이 화면을 다시 열면 바로 비교할 수 있어요.</p><button class="btn p" id="bPend" type="button">사진 저장하기</button></div>';$('scanResult').hidden=false;
+$('bPend').onclick=async()=>{const b=$('bPend');b.disabled=true;b.textContent='담는 중…';const img=await toData(await shrink(f,640));if(!img){b.disabled=false;b.textContent='사진 저장하기';return;}pend.push({id:Date.now(),img,code:code||'',t:Date.now()});savePend();renderList();b.textContent='담았어요 ✓';vmsg('사진을 저장했어요','인터넷이 되는 곳에서 첫 화면을 열면 바로 확인할 수 있어요');};}
 const onPick=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;e.target.value='';recognize(f,null);};
 async function recognize(f,pid){
 const done=()=>{if(pid)removePend(pid);};
