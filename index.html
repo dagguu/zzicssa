@@ -175,6 +175,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 .row>span:first-child{min-width:0}.row .tag{flex:none;white-space:nowrap}
 nav button[hidden]{display:none}
 .side.tap{cursor:pointer}.side .go{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blueText)}
+.okm{position:absolute;left:50%;top:42%;z-index:3;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:var(--btn);color:var(--onBtn);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:okpop .35s cubic-bezier(.2,1.4,.4,1) both;transition:opacity .45s,transform .45s}.okm.out{opacity:0;transform:scale(.8)}@keyframes okpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.okm{animation:none}}
 </style>
 </head>
 <body>
@@ -496,7 +497,9 @@ let lastUrl='',sampleP=null;
 (async()=>{try{if(window.claude&&claude.use)sampleP=await claude.use('sample');}catch(e){sampleP=null;}})();
 let loadT=[];
 const stopLoad=()=>{loadT.forEach(clearTimeout);loadT=[];$('viewer').classList.remove('busy');};
-const vmsg=(t,s)=>{stopLoad();$('vMsg').innerHTML=esc(t)+(s?`<small>${esc(s)}</small>`:'');};
+const OKT=['가격표를 읽었어요','찾았어요!','바코드로 찾았어요','가격은 읽었어요','글자를 읽었어요'];
+const okMark=()=>{const v=$('viewer');let m=v.querySelector('.okm');if(m)m.remove();m=document.createElement('span');m.className='okm';m.setAttribute('aria-hidden','true');m.innerHTML='<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';v.appendChild(m);setTimeout(()=>m.classList.add('out'),1800);setTimeout(()=>m.remove(),2300);};
+const vmsg=(t,s)=>{stopLoad();$('vMsg').innerHTML=esc(t)+(s?`<small>${esc(s)}</small>`:'');if(OKT.includes(t))okMark();};
 const loading=s=>{stopLoad();$('viewer').classList.add('busy');const put=t=>{$('vMsg').innerHTML='<span class="spin" aria-hidden="true"></span>'+esc(t)+`<small>${esc(s)}</small>`;};put('2초만 기다려주세요');loadT.push(setTimeout(()=>put('조금만 더 기다려주세요'),4000),setTimeout(()=>put('거의 다 됐어요'),12000));};
 const norm=s=>String(s||'').replace(/\s/g,'').toLowerCase();
 const num=v=>{const n=Number(String(v==null?'':v).replace(/[^\d.]/g,''));return n>0?n:0;};
