@@ -557,15 +557,16 @@ if(a&&ended(a.event_period))note+=' 행사 기간이 끝났을 수 있어요.';
 cur=Object.assign({},p,{c:price,note});renderDetail();show('detail');}
 let userK={};try{userK=JSON.parse(localStorage.getItem('coco-userk')||'{}')||{};}catch(e){userK={};}
 const saveUserK=()=>{try{localStorage.setItem('coco-userk',JSON.stringify(userK));}catch(e){}};
-function qtyOf(name){const t=String(name||'').toLowerCase().replace(/\([^)]*[a-z][^)]*\)/g,' ').replace(/,/g,' ');
+function qtyOf(name){let t=String(name||'').toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g,'$1').replace(/\([^)]*[a-z]{3,}[^)]*\)/g,' ').replace(/,/g,' ');
 const MRE=/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|m)(?![a-z가-힣])/;const cv=(n,u)=>{let x=parseFloat(n);if(u==='kg'||u==='l')x*=1000;return [u==='kg'||u==='g'?'g':u==='l'||u==='ml'?'ml':'m',x];};
 let m=t.match(/(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|m)(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|m))+)(?![a-z가-힣])/);let base=null,v=0;
 if(m){m[0].split('+').forEach(part=>{const q=part.match(MRE);if(q){const [b2,x]=cv(q[1],q[2]);if(!base)base=b2;if(b2===base)v+=x;}});}
 else{m=t.match(MRE);if(m){[base,v]=cv(m[1],m[2]);}}
-let mult=1,cnt=0;const re=/(?:[x×*]\s*)?(\d+)\s*(개입|개|포|입|팩|병|캔|봉|매|롤|정|캡슐|구)(?![가-힣])|[x×*]\s*(\d+)/g;let r;const rest=m?t.replace(m[0],' '):t;
-while((r=re.exec(rest))){const n=parseInt(r[1]||r[3],10);if(n>0&&n<10000){mult*=n;cnt++;}}
-if(base)return {base,total:v*mult};if(cnt)return {base:'개',total:mult};return null;}
-function unitInfo(price,q,ref){if(!price||!q||!q.total)return null;const r=ref&&ref.base===q.base?ref:q;const per=q.base==='g'||q.base==='ml'?(r.total>=1000?100:10):q.base==='m'?10:1;const label=q.base==='개'?'1개':per+q.base;const v=price/q.total*per;return {v,label,txt:`${label}당 ${won(v<100?Math.round(v*10)/10:v)}`};}
+let rest=m?t.replace(m[0],' '):t;if(base)rest=rest.replace(/\([^)]*\)/g,' ');
+let mult=1,cnt=0,sheet=false;const re=/(?:[x×*]\s*)?(\d+)\s*(개입|개|포|입|팩|병|캔|봉|매|장|롤|정|캡슐|구|ct|pk|p)(?![a-wyz가-힣])|[x×*]\s*(\d+)/g;let r;
+while((r=re.exec(rest))){const n=parseInt(r[1]||r[3],10);if(n>0&&n<100000){mult*=n;cnt++;if(r[2]==='매'||r[2]==='장')sheet=true;}}
+if(base)return {base,total:v*mult};if(cnt)return {base:sheet?'매':'개',total:mult};return null;}
+function unitInfo(price,q,ref){if(!price||!q||!q.total)return null;const r=ref&&ref.base===q.base?ref:q;const per=q.base==='g'||q.base==='ml'?(r.total>=300?100:10):q.base==='m'||q.base==='매'?10:1;const label=q.base==='개'?'1개':per+q.base;const v=price/q.total*per;return {v,label,txt:`${label}당 ${won(v<100?Math.round(v*10)/10:v)}`};}
 function vsHTML(store,m,k,mu,ku){const both=m>0&&k>0,unit=both&&mu&&ku&&mu.label===ku.label,mv=unit?mu.v:m,kv=unit?ku.v:k,mw=both&&mv<kv*0.995,kw=both&&kv<mv*0.995;
 const ut=u=>u?`<small class="unit">${u.txt}</small>`:'';
 return `<div class="vs"><div class="side${mw?' win':''}"><small>${esc(store)}</small><b${m?'':' class="q"'}>${m?won(m):'?'}</b>${ut(mu)}${mw?'<span class="badge">여기가 더 싸요!</span>':''}</div><div class="side${kw?' win':''}"><small>쿠팡</small><b${k?'':' class="q"'}>${k?won(k):'?'}</b>${ut(ku)}${kw?'<span class="badge">여기가 더 싸요!</span>':''}</div></div>`;}
@@ -696,7 +697,7 @@ if(k==='기타'&&!txt){$('rptText').focus();return;}const b=$('rptSend');b.disab
 const L=lastScan||{};try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'report',report:{kind:k,text:txt,name:L.name,store:L.store,c:L.c,k:L.k,kn:L.kn,url:L.url,mart}})}),10000);if(!r.ok)throw 0;
 $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확인해서 고칠게요!');}catch(err){toast('지금은 신고를 보낼 수 없어요. 잠시 후 다시 시도해 주세요.');}finally{b.disabled=false;b.textContent='신고 보내기';}};
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
-const APP_V='1796288345';
+const APP_V='1796290485';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
