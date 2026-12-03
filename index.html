@@ -179,6 +179,8 @@ nav button[hidden]{display:none}
 .side .unit{display:block;margin-top:2px;font-size:12px;color:var(--sub);font-weight:600}
 .rm.x{width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;font-size:15px;display:grid;place-items:center;color:var(--mute)}.mi .nm{min-width:0}.mk.kp{flex-direction:column;align-items:flex-end;justify-content:center}.mk.kp small{font-size:11px;color:var(--sub);font-weight:600}.mk.kp b{display:flex;align-items:center;gap:2px;color:var(--blueText);white-space:nowrap}.mk.kp b svg{width:14px;height:14px}
 .kpn{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.rptlink{display:block;margin:18px auto 0;border:0;background:none;color:var(--sub);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px}
+.rpt{border:0;border-radius:20px;padding:20px;width:min(92vw,420px);background:var(--card);color:var(--ink)}.rpt::backdrop{background:rgba(0,0,0,.45)}.rpt h2{margin:0;font-size:18px}.rpt .rsub{display:block;margin:4px 0 12px;font-size:13px;color:var(--sub)}.rpt .chips{margin-bottom:10px}.rpt .chips button{min-height:36px;font-size:13px}.rpt textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink);resize:vertical}.rpt .two{display:flex;gap:8px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -266,6 +268,12 @@ nav button[hidden]{display:none}
 <div id="bList"></div>
 </section>
 
+<button type="button" class="rptlink" id="rptOpen">잘못된 정보 신고하기 ›</button>
+<dialog id="rptDlg" class="rpt" aria-labelledby="rptT"><form method="dialog" id="rptForm"><h2 id="rptT">잘못된 정보 신고하기</h2><p class="rsub">알려주시면 확인해서 고칠게요.</p>
+<div class="chips rk2" id="rptKind" role="group" aria-label="신고 종류"><button type="button" data-k="가격이 틀려요" aria-pressed="true">가격이 틀려요</button><button type="button" data-k="상품명이 틀려요">상품명이 틀려요</button><button type="button" data-k="쿠팡 비교 상품이 달라요">쿠팡 비교 상품이 달라요</button><button type="button" data-k="기타">기타</button></div>
+<textarea id="rptText" rows="4" maxlength="800" placeholder="어떤 점이 틀렸는지 적어주세요 (예: 실제 가격은 21,990원이에요)" aria-label="신고 내용"></textarea>
+<small class="rsub" id="rptCtx"></small>
+<div class="two"><button type="button" class="btn" id="rptCancel">닫기</button><button type="submit" class="btn p" id="rptSend">메일로 보내기</button></div></form></dialog>
 <p class="note" id="disc">이 서비스는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 </div>
 
@@ -619,7 +627,7 @@ const cands=kCache[kq(a.name)],canAuto=online()&&!inFrame&&!mine&&!auto&&!cands;
 const kInfo=!mine&&!auto&&cands&&!cands.length&&kFail?'<small>지금은 쿠팡 가격을 자동으로 불러오지 못했어요. 잠시 후 다시 찍거나 아래 버튼으로 확인해 주세요.</small>':mine?'<small>직접 입력한 쿠팡 가격으로 비교했어요.</small>':auto?`<small>비교한 쿠팡 상품 · ${esc(auto.name)}${auto.rocket?' · 로켓배송':''}</small>`:pick?`<div class="kpick"><b>쿠팡에서 같은 상품을 골라주세요</b>${pick.map((x,i)=>`<button type="button" class="row" data-kp="${i}"><span><b>${esc(x.name)}</b><small>${won(num(x.price))}${x.rocket?' · 로켓배송':''}</small></span><span class="tag">이거예요</span></button>`).join('')}</div>`:canAuto?'<small class="kload"><span class="spin dark" aria-hidden="true"></span>쿠팡 가격을 찾고 있어요…</small>':'';
 $('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk,mu,ku)}<p class="vline">${esc(vsLine(store,price,uk,mu,ku))}</p>${mu&&ku&&mu.label!==ku.label?'<small>두 상품의 단위가 달라서 총 가격으로 비교했어요</small>':''}${kInfo}${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${auto&&auto.url||link}" target="_blank" rel="noopener">${auto||mine?'쿠팡에서 더보기':'쿠팡에서 제품 찾기'}${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<details class="kfix"><summary>${uk?'다른 상품이면 쿠팡 가격 직접 입력':'쿠팡 가격 직접 입력'}</summary><form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="쿠팡에서 본 가격 (예: 59900)" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${mine?'수정':'비교'}</button></form></details></div>`;
 $('scanResult').hidden=false;
-if(a.name){const ex=recent.findIndex(x=>x.name===a.name&&x.store===store);const old=ex>=0?recent.splice(ex,1)[0]:{};recent.unshift({name:a.name,store,c:price||old.c||0,k:uk||old.k||0,url:auto&&auto.url||old.url||'',kn:auto&&auto.name||old.kn||'',t:Date.now()});saveRecent();renderResults();}
+if(a.name){const ex=recent.findIndex(x=>x.name===a.name&&x.store===store);const old=ex>=0?recent.splice(ex,1)[0]:{};recent.unshift({name:a.name,store,c:price||old.c||0,k:uk||old.k||0,url:auto&&auto.url||old.url||'',kn:auto&&auto.name||old.kn||'',t:Date.now()});saveRecent();renderResults();lastScan=recent[0];}
 const gk=$('goK');if(gk)gk.onclick=e=>{e.preventDefault();goCoupang(kq(a.name));};
 const ks=document.querySelector('#scanResult .vs .side:last-child');if(ks&&auto&&auto.url&&online()){ks.classList.add('tap');ks.setAttribute('role','link');ks.tabIndex=0;ks.insertAdjacentHTML('beforeend','<span class="go">상품 보기 ›</span>');const op=()=>window.open(auto.url,'_blank','noopener');ks.onclick=op;ks.onkeydown=e=>{if(e.key==='Enter')op();};}
 $('kForm').onsubmit=e=>{e.preventDefault();const v=num($('kIn').value);if(!v)return;userK[key]=v;saveUserK();renderScanResult(a);};
@@ -678,7 +686,14 @@ vw.addEventListener('click',tap);vw.addEventListener('keydown',e=>{if(e.key==='E
 vmsg('가격표를 촬영해주세요','박스를 누르면 카메라가 켜져요');
 try{navigator.permissions&&navigator.permissions.query({name:'camera'}).then(s=>{if(s.state==='granted')startLive();}).catch(()=>{});}catch(e){}}
 document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderStatus();});
-const APP_V='1796287284';
+const REPORT_TO='__REPORT_TO__';let lastScan=null;if(REPORT_TO.startsWith('__'))$('rptOpen').hidden=true;
+$('rptOpen').onclick=()=>{const d=$('rptDlg');$('rptCtx').textContent=lastScan?'함께 보내는 정보: '+lastScan.name+' · '+lastScan.store+' '+(lastScan.c?won(lastScan.c):'')+(lastScan.k?' / 쿠팡 '+won(lastScan.k):''):'';if(d.showModal)d.showModal();else d.setAttribute('open','');};
+$('rptKind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;document.querySelectorAll('#rptKind button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+$('rptCancel').onclick=()=>$('rptDlg').close();
+$('rptForm').onsubmit=e=>{e.preventDefault();const k=(document.querySelector('#rptKind [aria-pressed=true]')||{}).dataset?.k||'기타';
+const body=[`종류: ${k}`,`내용: ${$('rptText').value.trim()||'-'}`,'',lastScan?`상품: ${lastScan.name}`:'',lastScan?`${lastScan.store} 가격: ${lastScan.c?won(lastScan.c):'-'}`:'',lastScan&&lastScan.k?`쿠팡 가격: ${won(lastScan.k)}${lastScan.kn?' ('+lastScan.kn+')':''}`:'',`선택한 마트: ${mart}`,`기기: ${navigator.userAgent}`].filter(Boolean).join('\n');
+location.href=`mailto:${REPORT_TO}?subject=${encodeURIComponent('[마트찍싸 신고] '+k)}&body=${encodeURIComponent(body)}`;$('rptDlg').close();$('rptText').value='';};
+const APP_V='1796287775';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
