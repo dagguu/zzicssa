@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>마트찍싸 관리자</title>
+<link rel="icon" href="/favicon-32.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F4F6,#101318);--card:light-dark(#fff,#1B1F27);--ink:light-dark(#191F28,#F2F4F6);--sub:light-dark(#4E5968,#B0B8C1);--line:light-dark(#E5E8EB,#2B313B);--blue:#3182F6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}p.sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+form{display:flex;gap:8px}input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+button{min-height:48px;border:0;border-radius:12px;padding:0 18px;font:inherit;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}
+.it .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.it .kind{font-weight:800}.it small{color:var(--sub);font-size:12px}
+.it .txt{margin:8px 0;font-size:15px;white-space:pre-wrap}.it dl{margin:0;font-size:13px;color:var(--sub);display:grid;grid-template-columns:auto 1fr;gap:2px 10px}.it dt{font-weight:700}.it dd{margin:0;word-break:break-all}
+.del{min-height:36px;padding:0 12px;background:none;color:var(--sub);border:1px solid var(--line)}
+.empty{text-align:center;color:var(--sub);padding:30px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>마트찍싸 관리자</h1>
+<p class="sub">잘못된 정보 신고 목록</p>
+<div class="card" id="login"><form id="f"><input id="pw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password" aria-label="관리자 비밀번호"><button>들어가기</button></form><p class="sub" id="msg" style="margin:10px 0 0"></p></div>
+<div id="list"></div>
+</main>
+<script>
+const API='https://zzicssa-ai.eun901002.workers.dev/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const won=n=>n?Math.round(n).toLocaleString('ko-KR')+'원':'-';
+let pass='';try{pass=sessionStorage.getItem('zp')||'';}catch(e){}
+async function call(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw d;return d;}
+async function load(){try{const d=await call({kind:'reports',pass});try{sessionStorage.setItem('zp',pass);}catch(e){}$('login').hidden=true;render(d.items||[]);}catch(e){$('login').hidden=false;$('msg').textContent=pass?(e&&e.error==='unauthorized'?'비밀번호가 맞지 않거나, 서버 설정(REPORTS·ADMIN_PASS)이 아직 안 됐어요.':'서버에 연결하지 못했어요.'):'';}}
+function render(items){$('list').innerHTML=`<p class="sub">총 ${items.length}건 · 180일 지나면 자동 삭제</p>`+(items.length?items.map(x=>`<div class="card it"><div class="top"><span class="kind">${esc(x.kind)}</span><button class="del" data-k="${esc(x.key)}">처리 완료</button></div><small>${new Date(x.t).toLocaleString('ko-KR')} · ${esc(x.mart)}</small>${x.text?`<div class="txt">${esc(x.text)}</div>`:''}<dl>${x.name?`<dt>상품</dt><dd>${esc(x.name)}</dd>`:''}${x.store?`<dt>${esc(x.store)}</dt><dd>${won(x.c)}</dd>`:''}${x.k?`<dt>쿠팡</dt><dd>${won(x.k)}${x.kn?' · '+esc(x.kn):''}</dd>`:''}${x.url?`<dt>링크</dt><dd><a href="${esc(x.url)}" target="_blank" rel="noopener">쿠팡 상품</a></dd>`:''}<dt>기기</dt><dd>${esc(x.ua)}</dd></dl></div>`).join(''):'<div class="card empty">아직 들어온 신고가 없어요</div>');}
+$('f').onsubmit=e=>{e.preventDefault();pass=$('pw').value;load();};
+$('list').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;b.disabled=true;try{await call({kind:'delreport',pass,key:b.dataset.k});b.closest('.it').remove();}catch(err){b.disabled=false;}};
+if(pass)load();
+</script>
+</body>
+</html>
