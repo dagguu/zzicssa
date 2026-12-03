@@ -47,8 +47,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:20p
 .lead{margin:0 20px 12px;font-size:13px;color:var(--sub)}
 .card{background:var(--card);border-radius:20px;margin:0 16px 12px;padding:18px 20px}
 .scan{display:flex;flex-direction:column;gap:10px}
-.viewer{position:relative;height:230px;border-radius:16px;background:#1C1F24;overflow:hidden;display:grid;place-items:center;color:#fff;text-align:center;cursor:pointer}
-.viewer img,.viewer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.viewer{position:relative;height:min(62vh,480px);border-radius:16px;background:#1C1F24;overflow:hidden;display:grid;place-items:center;color:#fff;text-align:center;cursor:pointer}
+.viewer img,.viewer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.viewer img{object-fit:contain;background:#000}
 .viewer.live p{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:rgba(0,0,0,.45);font-size:14px}
 .viewer .c{position:absolute;width:30px;height:30px;border:0 solid #fff;z-index:1}
 .viewer p{position:relative;z-index:1;margin:0;font-size:17px;font-weight:700}
@@ -507,7 +507,7 @@ const AI_DAILY=30;
 function aiUse(){const k='coco-ai-'+ymd(Date.now());let n=0;try{n=+localStorage.getItem(k)||0;}catch(e){}if(n>=AI_DAILY)return false;try{localStorage.setItem(k,String(n+1));}catch(e){}return true;}
 async function askWorker(blob,kind){const du=await toData(blob);const b64=du.slice(du.indexOf(',')+1);const ac=new AbortController();const t=setTimeout(()=>ac.abort(),50000);
 try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,mediaType:'image/jpeg',kind}),signal:ac.signal});
-if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'ai_error'};const d=await r.json();return d&&d.result&&typeof d.result==='object'?d.result:null;}finally{clearTimeout(t);}}
+if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'ai_error'};const d=await r.json();if(d&&d.raw)console.warn('AI 응답',d.raw);return d&&d.result&&typeof d.result==='object'?d.result:null;}finally{clearTimeout(t);}}
 async function askAI(img){
 if(!sampleP)return await askWorker(img,'tag');
 const prompt='한국 창고형 마트(코스트코, 트레이더스 등) 가격표 사진을 읽어 주세요. 다른 말 없이 JSON 객체 하나로만 답하세요. 키: store("코스트코"|"트레이더스"|"기타"|null), name(상품명과 용량, 예: "크리넥스 3겹 화장지 30m*30롤"), item_no(상품번호 숫자 문자열 또는 null), barcode(바코드 아래 숫자 문자열 또는 null), regular_price(정가 숫자 또는 null), final_price(가장 크게 표시된 최종가 숫자 또는 null), discount_condition(포인트 적립·카드·회원 조건 할인이면 그 설명, 아니면 null), price_for_everyone(포인트나 카드 조건 없이 누구나 내는 가격 숫자), event_period(행사기간 원문 또는 null). 가격표가 아니라 상품 포장 사진이면 포장에 적힌 상품명과 바코드 숫자를 읽고 가격 키는 null로 하세요. 상품을 전혀 알아볼 수 없을 때만 name을 null로 하세요.';
@@ -602,7 +602,7 @@ if(m){done();vmsg('찾았어요!',m.name);openRecognized(m,a);return;}
 if(a&&a.name){done();vmsg('가격표를 읽었어요','아래에서 결과를 확인하세요');renderScanResult(a);return;}
 if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
 const ap=a&&(num(a.final_price)||num(a.price_for_everyone)||num(a.regular_price));if(ap){done();vmsg('가격은 읽었어요','상품명이 사진에서 잘렸어요. 아래에 상품명만 넣어주세요');showManual({price:ap});setTimeout(()=>{$('scanResult').scrollIntoView({behavior:'smooth',block:'center'});$('manName').focus();},50);return;}
-vmsg('가격표를 찾지 못했어요',HINT[mart].replace('찍어주세요','다시 찍어주세요'));showManual();return;}
+if(a||sampleP){vmsg('가격표를 찾지 못했어요',HINT[mart].replace('찍어주세요','다시 찍어주세요'));showManual();return;}}
 catch(err){if(!sampleP){/* 서버 AI 실패 → 아래 무료 OCR로 */}else{if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
 const c=err&&err.code;vmsg(c==='rate_limited'?'잠시 후 다시 시도해 주세요':c==='timeout'||(err&&err.name==='AbortError')?'인식이 오래 걸려요':c==='not_granted'?'AI 인식 사용이 허락되지 않았어요':'지금은 AI 인식을 쓸 수 없어요','다시 찍거나 아래에 제품명을 입력해주세요');$('q').focus();return;}}}
 if(p){done();vmsg('바코드로 찾았어요',p.name);openRecognized(p,null);return;}
