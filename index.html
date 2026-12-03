@@ -476,7 +476,7 @@ const dt=/^\d{4}-\d{2}-\d{2}$/.test(String(v.date||''))?v.date:ymd(Date.now());
 const entry={id:pid||Date.now(),t:Date.now(),status:'done',store:String(v.store||'마트').slice(0,40),date:dt,items,discount:num(v.discount),total:num(v.total)||items.reduce((a,it)=>a+it.price,0)};
 book=book.filter(x=>x.id!==entry.id);book.push(entry);saveBook();renderBook();
 bStat(`${entry.store} 영수증을 기록했어요. 품목 ${items.length}개 · ${won(entry.total)}`);
-}catch(err){const c=err&&err.code;if(c==='not_granted')sampleP=null;bStat(c==='rate_limited'?'잠시 후 다시 시도해 주세요.':c==='timeout'||(err&&err.name==='AbortError')?'영수증 읽기가 오래 걸려요. 다시 시도해 주세요.':'지금은 영수증을 읽을 수 없어요. 잠시 후 다시 시도해 주세요.');}
+}catch(err){const c=err&&err.code;if(c==='not_granted')sampleP=null;bStat(c==='daily_limit'?'오늘 AI 인식을 30번 다 썼어요. 내일 다시 쓸 수 있어요.':c==='rate_limited'?'잠시 후 다시 시도해 주세요.':c==='timeout'||(err&&err.name==='AbortError')?'영수증 읽기가 오래 걸려요. 다시 시도해 주세요.':'지금은 영수증을 읽을 수 없어요. 잠시 후 다시 시도해 주세요.');}
 finally{clearTimeout(slow);}}
 const onReceipt=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;e.target.value='';readReceipt(f,null);};
 $('rcam').addEventListener('change',onReceipt);$('ralbum').addEventListener('change',onReceipt);
@@ -496,7 +496,9 @@ if('BarcodeDetector' in window){try{const bd=new BarcodeDetector({formats:['ean_
 if(window.ZXing&&ZXing.BrowserMultiFormatReader){let url='';try{const h=new Map();h.set(ZXing.DecodeHintType.TRY_HARDER,true);h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.CODE_128]);url=URL.createObjectURL(await shrink(f,1600));const res=await withTimeout(new ZXing.BrowserMultiFormatReader(h).decodeFromImageUrl(url),8000);return res&&res.getText?res.getText():null;}catch(e){return null;}finally{if(url)URL.revokeObjectURL(url);}}
 return null;}
 const AI_URL='https://zzicssa-ai.eun901002.workers.dev/';
-async function askWorker(blob,kind){const du=await toData(blob);const b64=du.slice(du.indexOf(',')+1);const ac=new AbortController();const t=setTimeout(()=>ac.abort(),50000);
+const AI_DAILY=30;
+function aiUse(){const k='coco-ai-'+ymd(Date.now());let n=0;try{n=+localStorage.getItem(k)||0;}catch(e){}if(n>=AI_DAILY)return false;try{localStorage.setItem(k,String(n+1));}catch(e){}return true;}
+async function askWorker(blob,kind){if(!aiUse())throw{code:'daily_limit'};const du=await toData(blob);const b64=du.slice(du.indexOf(',')+1);const ac=new AbortController();const t=setTimeout(()=>ac.abort(),50000);
 try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,mediaType:'image/jpeg',kind}),signal:ac.signal});
 if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'ai_error'};const d=await r.json();return d&&d.result&&typeof d.result==='object'?d.result:null;}finally{clearTimeout(t);}}
 async function askAI(img){
