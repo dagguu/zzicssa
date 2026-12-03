@@ -117,6 +117,7 @@ h2{margin:0;font-size:15px;font-weight:700}
 .notice{display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% - 32px);border:0;text-align:left;cursor:pointer;background:var(--soft);color:var(--blueText);font-weight:700;font-size:14px}
 .pthumb{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:none}
 .chk{flex:none;height:40px;padding:0 12px;font-size:13px}
+.best{margin:12px 0 6px}.best small{display:block;font-size:12px;color:var(--mute);margin-bottom:8px}
 .mform{display:flex;gap:8px;margin:10px 0 4px}
 .mform input{flex:1;height:48px;border-radius:12px;border:0;background:var(--bg);padding:0 14px;font-size:16px}
 .mform .btn{flex:none;height:48px;padding:0 18px}
@@ -220,6 +221,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>사야 할 것</h2><small id="mCount" style="font-size:12px;color:var(--mute)"></small></div>
 <p class="hint" id="mWarn" style="text-align:left;color:light-dark(#D22030,#FF8A8A);font-weight:700;margin-top:8px" hidden>이 화면에서는 메모가 저장되지 않아요. 개인정보 보호(시크릿) 모드이거나 Claude 미리보기에서는 창을 닫으면 지워질 수 있어요. zzicssa.com을 사파리·크롬 일반 모드로 열어주세요.</p>
 <form id="mForm" class="mform"><input id="mIn" type="text" placeholder="예: 우유, 물티슈, 견과류" aria-label="사야 할 것 추가" maxlength="60" autocomplete="off"><button class="btn p" type="submit">추가</button></form>
+<div class="best"><small>코스트코 베스트 아이템 · 누르면 바로 담겨요</small><div class="chips" id="mBest"></div></div>
 <div id="mList"></div>
 <p class="saveline" id="mSum" hidden></p>
 <div style="text-align:right"><button class="rm" type="button" id="mClear" hidden>다 산 항목 지우기</button></div>
@@ -387,8 +389,11 @@ function missed(it){const p=matchAI({name:it.name},null);if(!p)return null;const
 let memo=[];try{memo=JSON.parse(localStorage.getItem('coco-memo')||'[]').filter(x=>x&&x.id&&typeof x.name==='string');}catch(e){memo=[];}
 const saveMemo=()=>{try{localStorage.setItem('coco-memo',JSON.stringify(memo));}catch(e){}};
 const canStore=(()=>{try{localStorage.setItem('_zt','1');const ok=localStorage.getItem('_zt')==='1';localStorage.removeItem('_zt');return ok;}catch(e){return false;}})();
+const BEST=['로티세리 치킨','견과류 믹스','냉동 블루베리','그릭요거트','소불고기','생연어','베이글','크루아상','키친타월','화장지','액체 세탁세제','아기 물티슈','생수','올리브오일','계란','우유'];
+$('mBest').addEventListener('click',e=>{const b=e.target.closest('[data-best]');if(!b)return;const n=b.dataset.best;const ex=memo.find(x=>x.name===n);if(ex){memo=memo.filter(x=>x!==ex);}else memo.push({id:Date.now(),name:n,done:false});saveMemo();renderMemo();});
 function renderMemo(){
 $('mWarn').hidden=canStore;
+$('mBest').innerHTML=BEST.map(n=>`<button type="button" data-best="${esc(n)}" aria-pressed="${memo.some(x=>x.name===n)}">${memo.some(x=>x.name===n)?'✓ ':'+ '}${esc(n)}</button>`).join('');
 const left=memo.filter(x=>!x.done).length;
 $('mCount').textContent=memo.length?`${memo.length}개 중 ${left}개 남음`:'';
 let known=0,sum=0;
