@@ -176,6 +176,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 nav button[hidden]{display:none}
 .side.tap{cursor:pointer}.side .go{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blueText)}
 .okm{position:absolute;left:50%;top:42%;z-index:3;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:var(--btn);color:var(--onBtn);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:okpop .35s cubic-bezier(.2,1.4,.4,1) both;transition:opacity .45s,transform .45s}.okm.out{opacity:0;transform:scale(.8)}@keyframes okpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.okm{animation:none}}
+.side .unit{display:block;margin-top:2px;font-size:12px;color:var(--sub);font-weight:600}
 </style>
 </head>
 <body>
@@ -540,9 +541,19 @@ if(a&&ended(a.event_period))note+=' 행사 기간이 끝났을 수 있어요.';
 cur=Object.assign({},p,{c:price,note});renderDetail();show('detail');}
 let userK={};try{userK=JSON.parse(localStorage.getItem('coco-userk')||'{}')||{};}catch(e){userK={};}
 const saveUserK=()=>{try{localStorage.setItem('coco-userk',JSON.stringify(userK));}catch(e){}};
-function vsHTML(store,m,k){const both=m>0&&k>0,mw=both&&m<k,kw=both&&k<m;
-return `<div class="vs"><div class="side${mw?' win':''}"><small>${esc(store)}</small><b${m?'':' class="q"'}>${m?won(m):'?'}</b>${mw?'<span class="badge">여기가 더 싸요!</span>':''}</div><div class="side${kw?' win':''}"><small>쿠팡</small><b${k?'':' class="q"'}>${k?won(k):'?'}</b>${kw?'<span class="badge">여기가 더 싸요!</span>':''}</div></div>`;}
-function vsLine(store,m,k){if(!(m>0&&k>0))return k?'':'쿠팡 가격을 확인하면 어디가 더 싼지 바로 알려드려요';const d=m-k;return d>0?`쿠팡이 ${won(d)} 더 싸요!`:d<0?`${store}가 ${won(-d)} 더 싸요!`:'두 곳 가격이 같아요';}
+function qtyOf(name){const t=String(name||'').toLowerCase().replace(/\([^)]*[a-z][^)]*\)/g,' ').replace(/,/g,' ');
+const m=t.match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|m)(?![a-z가-힣])/);let base=null,v=0;
+if(m){v=parseFloat(m[1]);const u=m[2];base=u==='kg'||u==='g'?'g':u==='l'||u==='ml'?'ml':'m';if(u==='kg'||u==='l')v*=1000;}
+let mult=1,cnt=0;const re=/(?:[x×*]\s*)?(\d+)\s*(개입|개|포|입|팩|병|캔|봉|매|롤|정|캡슐|구)(?![가-힣])|[x×*]\s*(\d+)/g;let r;const rest=m?t.replace(m[0],' '):t;
+while((r=re.exec(rest))){const n=parseInt(r[1]||r[3],10);if(n>0&&n<10000){mult*=n;cnt++;}}
+if(base)return {base,total:v*mult};if(cnt)return {base:'개',total:mult};return null;}
+function unitInfo(price,q){if(!price||!q||!q.total)return null;const per=q.base==='g'?100:q.base==='ml'?100:q.base==='m'?10:1;const label=q.base==='g'?'100g':q.base==='ml'?'100ml':q.base==='m'?'10m':'1개';const v=price/q.total*per;return {v,label,txt:`${label}당 ${won(v<100?Math.round(v*10)/10:v)}`};}
+function vsHTML(store,m,k,mu,ku){const both=m>0&&k>0,unit=both&&mu&&ku&&mu.label===ku.label,mv=unit?mu.v:m,kv=unit?ku.v:k,mw=both&&mv<kv*0.995,kw=both&&kv<mv*0.995;
+const ut=u=>u?`<small class="unit">${u.txt}</small>`:'';
+return `<div class="vs"><div class="side${mw?' win':''}"><small>${esc(store)}</small><b${m?'':' class="q"'}>${m?won(m):'?'}</b>${ut(mu)}${mw?'<span class="badge">여기가 더 싸요!</span>':''}</div><div class="side${kw?' win':''}"><small>쿠팡</small><b${k?'':' class="q"'}>${k?won(k):'?'}</b>${ut(ku)}${kw?'<span class="badge">여기가 더 싸요!</span>':''}</div></div>`;}
+function vsLine(store,m,k,mu,ku){if(!(m>0&&k>0))return k?'':'쿠팡 가격을 확인하면 어디가 더 싼지 바로 알려드려요';
+if(mu&&ku&&mu.label===ku.label){const d=mu.v-ku.v,pc=Math.round(Math.abs(d)/Math.max(mu.v,ku.v)*100);const fmt=x=>won(x<100?Math.round(x*10)/10:x);if(Math.abs(d)<Math.max(mu.v,ku.v)*0.005)return `같은 양으로 비교하면 가격이 거의 같아요`;return d>0?`같은 양이면 쿠팡이 ${mu.label}당 ${fmt(d)} (${pc}%) 더 싸요!`:`같은 양이면 ${store}가 ${mu.label}당 ${fmt(-d)} (${pc}%) 더 싸요!`;}
+const d=m-k;return d>0?`쿠팡이 ${won(d)} 더 싸요!`:d<0?`${store}가 ${won(-d)} 더 싸요!`:'두 곳 가격이 같아요';}
 let ocrWorker=null;
 const loadTess=()=>new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc);});
 async function getWorker(){if(ocrWorker)return ocrWorker;await loadTess();ocrWorker=await Tesseract.createWorker('kor+eng');return ocrWorker;}
@@ -594,9 +605,10 @@ async function fetchK(q){const key=kq(q);if(key in kCache)return kCache[key];try
 function renderScanResult(a){
 const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price),store=String(a.store||mart),key=norm(a.name),mine=num(userK[key]),auto=a._k||null,uk=mine||(auto?num(auto.price):0);
 const link=`https://www.coupang.com/np/search?q=${encodeURIComponent(a.name)}`;
+const mq=qtyOf(a.name),kqt=auto?qtyOf(auto.name):mine?mq:null,mu=unitInfo(price,mq),ku=unitInfo(uk,kqt);
 const cands=kCache[kq(a.name)],canAuto=online()&&!inFrame&&!mine&&!auto&&!cands;const pick=null;
 const kInfo=mine?'<small>직접 입력한 쿠팡 가격으로 비교했어요.</small>':auto?`<small>비교한 쿠팡 상품 · ${esc(auto.name)}${auto.rocket?' · 로켓배송':''}</small>`:pick?`<div class="kpick"><b>쿠팡에서 같은 상품을 골라주세요</b>${pick.map((x,i)=>`<button type="button" class="row" data-kp="${i}"><span><b>${esc(x.name)}</b><small>${won(num(x.price))}${x.rocket?' · 로켓배송':''}</small></span><span class="tag">이거예요</span></button>`).join('')}</div>`:canAuto?'<small class="kload"><span class="spin dark" aria-hidden="true"></span>쿠팡 가격을 찾고 있어요…</small>':'';
-$('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk)}<p class="vline">${esc(vsLine(store,price,uk))}</p>${kInfo}${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${auto&&auto.url||link}" target="_blank" rel="noopener">${auto||mine?'쿠팡에서 더보기':'쿠팡에서 제품 찾기'}${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<details class="kfix"><summary>${uk?'다른 상품이면 쿠팡 가격 직접 입력':'쿠팡 가격 직접 입력'}</summary><form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="쿠팡에서 본 가격 (예: 59900)" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${mine?'수정':'비교'}</button></form></details></div>`;
+$('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk,mu,ku)}<p class="vline">${esc(vsLine(store,price,uk,mu,ku))}</p>${mu&&ku&&mu.label!==ku.label?'<small>두 상품의 단위가 달라서 총 가격으로 비교했어요</small>':''}${kInfo}${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${auto&&auto.url||link}" target="_blank" rel="noopener">${auto||mine?'쿠팡에서 더보기':'쿠팡에서 제품 찾기'}${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<details class="kfix"><summary>${uk?'다른 상품이면 쿠팡 가격 직접 입력':'쿠팡 가격 직접 입력'}</summary><form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="쿠팡에서 본 가격 (예: 59900)" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${mine?'수정':'비교'}</button></form></details></div>`;
 $('scanResult').hidden=false;
 if(a.name){const ex=recent.findIndex(x=>x.name===a.name&&x.store===store);const old=ex>=0?recent.splice(ex,1)[0]:{};recent.unshift({name:a.name,store,c:price||old.c||0,k:uk||old.k||0,url:auto&&auto.url||old.url||'',kn:auto&&auto.name||old.kn||'',t:Date.now()});saveRecent();renderResults();}
 const gk=$('goK');if(gk)gk.onclick=e=>{e.preventDefault();goCoupang(kq(a.name));};
