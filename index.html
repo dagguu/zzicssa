@@ -169,6 +169,7 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 .btn.huge,.btn.p.huge{flex:none;width:100%;height:64px;min-height:64px;font-size:19px;font-weight:800;letter-spacing:-.3px;line-height:1;border-radius:16px}
+.kfix{margin-top:10px}.kfix summary{font-size:13px;color:var(--sub);cursor:pointer;padding:6px 0}.kload{display:flex;align-items:center;gap:6px}.spin.dark{display:inline-block;width:14px;height:14px;margin:0;border-width:2px;border-color:rgba(0,0,0,.15);border-top-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -581,13 +582,18 @@ $('scanResult').innerHTML='<div class="res"><b>직접 입력해서 비교하기<
 $('scanResult').hidden=false;
 if(pre){if(pre.name)$('manName').value=pre.name;if(pre.price)$('manPrice').value=pre.price;}
 $('manForm').onsubmit=e=>{e.preventDefault();const n=$('manName').value.trim(),pr=num($('manPrice').value);if(!n){$('manName').focus();return;}if(online())goCoupang(n);const m=matchAI({name:n},null);if(m){openRecognized(m,pr?{price_for_everyone:pr}:null);return;}renderScanResult({store:mart,name:n,price_for_everyone:pr});};}
+const kCache={};
+async function fetchK(q){if(q in kCache)return kCache[q];try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'price',q})}),12000);const d=r.ok?await r.json():null;const it=d&&d.items&&d.items.find(x=>num(x.price)>0)||null;kCache[q]=it;return it;}catch(e){return null;}}
 function renderScanResult(a){
-const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price),store=String(a.store||mart),key=norm(a.name),uk=num(userK[key]);
+const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price),store=String(a.store||mart),key=norm(a.name),mine=num(userK[key]),auto=a._k||null,uk=mine||(auto?num(auto.price):0);
 const link=`https://www.coupang.com/np/search?q=${encodeURIComponent(a.name)}`;
-$('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk)}<p class="vline">${esc(vsLine(store,price,uk))}</p>${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${link}" target="_blank" rel="noopener">쿠팡에서 보기${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="${uk?'쿠팡 가격 고치기':'쿠팡에서 본 가격 입력 (예: 59900)'}" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${uk?'수정':'비교'}</button></form><small>${uk?'입력한 쿠팡 가격으로 비교했어요. 이 기기에 저장돼서 다음에도 보여요.':'쿠팡에서 가격을 보고 입력하면 바로 비교해 드려요.'}</small></div>`;
+const canAuto=online()&&!inFrame&&!mine&&!(a.name in kCache);
+const kInfo=mine?'<small>직접 입력한 쿠팡 가격으로 비교했어요.</small>':auto?`<small>쿠팡 검색 1위 상품 가격이에요 · ${esc(auto.name)}${auto.rocket?' · 로켓배송':''}</small>`:canAuto?'<small class="kload"><span class="spin dark" aria-hidden="true"></span>쿠팡 가격을 찾고 있어요…</small>':'';
+$('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk)}<p class="vline">${esc(vsLine(store,price,uk))}</p>${kInfo}${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${auto&&auto.url||link}" target="_blank" rel="noopener">쿠팡에서 보기${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<details class="kfix"${!uk&&!canAuto?' open':''}><summary>${uk?'다른 상품이면 쿠팡 가격 직접 입력':'쿠팡 가격 직접 입력'}</summary><form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="쿠팡에서 본 가격 (예: 59900)" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${mine?'수정':'비교'}</button></form></details></div>`;
 $('scanResult').hidden=false;
-const gk=$('goK');if(gk)gk.onclick=e=>{e.preventDefault();goCoupang(a.name);};
-$('kForm').onsubmit=e=>{e.preventDefault();const v=num($('kIn').value);if(!v)return;userK[key]=v;saveUserK();renderScanResult(a);};}
+const gk=$('goK');if(gk)gk.onclick=e=>{e.preventDefault();if(auto&&auto.url)window.open(auto.url,'_blank','noopener');else goCoupang(a.name);};
+$('kForm').onsubmit=e=>{e.preventDefault();const v=num($('kIn').value);if(!v)return;userK[key]=v;saveUserK();renderScanResult(a);};
+if(canAuto)fetchK(a.name).then(it=>{if($('scanResult').hidden)return;renderScanResult(it?Object.assign({},a,{_k:it}):a);});}
 const toData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(b);});
 const dataToBlob=d=>{const i=d.indexOf(',');const m=(d.slice(0,i).match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(d.slice(i+1));const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:m});};
 function removePend(id){pend=pend.filter(x=>x.id!==id);savePend();renderList();}
