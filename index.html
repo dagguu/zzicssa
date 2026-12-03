@@ -557,7 +557,8 @@ if(a&&ended(a.event_period))note+=' 행사 기간이 끝났을 수 있어요.';
 cur=Object.assign({},p,{c:price,note});renderDetail();show('detail');}
 let userK={};try{userK=JSON.parse(localStorage.getItem('coco-userk')||'{}')||{};}catch(e){userK={};}
 const saveUserK=()=>{try{localStorage.setItem('coco-userk',JSON.stringify(userK));}catch(e){}};
-function qtyOf(name){let t=String(name||'').toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g,'$1').replace(/\([^)]*[a-z]{3,}[^)]*\)/g,' ').replace(/,/g,' ');
+function qtyOf(name){const segs=String(name||'').split('+');if(segs.length>1){const qs=segs.map(x=>qtyOne(x));if(qs.every(q=>q&&q.base===qs[0].base&&q.base!=='개'))return {base:qs[0].base,total:qs.reduce((a,q)=>a+q.total,0)};}return qtyOne(name);}
+function qtyOne(name){let t=String(name||'').toLowerCase().replace(/1\s*인\s*\d+\s*개/g,' ').replace(/리필\s*\d+\s*[가-힣a-z]*(\s*포함)?/g,' ').replace(/(\d),(?=\d{3}(?!\d))/g,'$1').replace(/\([^)]*[a-z]{3,}[^)]*\)/g,' ').replace(/,/g,' ');
 const MRE=/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|m)(?![a-z가-힣])/;const cv=(n,u)=>{let x=parseFloat(n);if(u==='kg'||u==='l')x*=1000;return [u==='kg'||u==='g'?'g':u==='l'||u==='ml'?'ml':'m',x];};
 let m=t.match(/(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|m)(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|m))+)(?![a-z가-힣])/);let base=null,v=0;
 if(m){m[0].split('+').forEach(part=>{const q=part.match(MRE);if(q){const [b2,x]=cv(q[1],q[2]);if(!base)base=b2;if(b2===base)v+=x;}});}
@@ -697,7 +698,7 @@ if(k==='기타'&&!txt){$('rptText').focus();return;}const b=$('rptSend');b.disab
 const L=lastScan||{};try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'report',report:{kind:k,text:txt,name:L.name,store:L.store,c:L.c,k:L.k,kn:L.kn,url:L.url,mart}})}),10000);if(!r.ok)throw 0;
 $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확인해서 고칠게요!');}catch(err){toast('지금은 신고를 보낼 수 없어요. 잠시 후 다시 시도해 주세요.');}finally{b.disabled=false;b.textContent='신고 보내기';}};
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
-const APP_V='1796290485';
+const APP_V='1796290577';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
