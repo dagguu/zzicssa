@@ -596,20 +596,20 @@ $('scanResult').innerHTML='<div class="res"><b>직접 입력해서 비교하기<
 $('scanResult').hidden=false;
 if(pre){if(pre.name)$('manName').value=pre.name;if(pre.price)$('manPrice').value=pre.price;}
 $('manForm').onsubmit=e=>{e.preventDefault();const n=$('manName').value.trim(),pr=num($('manPrice').value);if(!n){$('manName').focus();return;}if(online())goCoupang(n);const m=matchAI({name:n},null);if(m){openRecognized(m,pr?{price_for_everyone:pr}:null);return;}renderScanResult({store:mart,name:n,price_for_everyone:pr});};}
-const kCache={};
+const kCache={};let kFail=false;
 const kq=n=>String(n).replace(/\([^)]*\)/g,' ').replace(/[,\[\]]/g,' ').replace(/\s+/g,' ').trim();
 const qtys=n=>(String(n).toLowerCase().replace(/\s/g,'').match(/\d+(?:\.\d+)?(?:롤|m|g|kg|ml|l|매|개|입|팩|병|캔|겹)/g)||[]).map(x=>x.replace(/^(\d+)\.0+/,'$1'));
 function kScore(name,it){const a=kq(name).toLowerCase(),b=String(it.name).toLowerCase().replace(/\s/g,'');
 const toks=a.split(' ').filter(t=>t.length>=2&&!/^\d/.test(t)&&!/^x$/i.test(t));if(!toks.length)return 0;
 let hit=0;toks.forEach(t=>{if(b.includes(t)){hit++;return;}const g=[];for(let k=0;k<t.length-1;k++)g.push(t.slice(k,k+2));const f=g.length?g.filter(x=>b.includes(x)).length/g.length:0;if(f>=0.6)hit+=f;});
-let sc=hit/toks.length;const A=qtyOf(name),B=qtyOf(it.name);if(A&&!B)sc-=0.3;else if(A&&B&&A.base===B.base){const r=A.total/B.total;if(r>2.5||r<0.4)sc-=0.5;}else{const qa=qtys(a),qb=qtys(b);qa.forEach(q=>{const u=q.replace(/[\d.]/g,'');const other=qb.filter(x=>x.replace(/[\d.]/g,'')===u);if(other.length&&!other.includes(q))sc-=0.5;});}return sc;}
-async function fetchK(q){const key=kq(q);if(key in kCache)return kCache[key];try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'price',q:key})}),12000);const d=r.ok?await r.json():null;const items=(d&&d.items||[]).filter(x=>num(x.price)>0).map(x=>Object.assign(x,{score:kScore(q,x)})).sort((a,b)=>b.score-a.score);kCache[key]=items;return items;}catch(e){kCache[key]=[];return [];}}
+let sc=hit/toks.length;const A=qtyOf(name),B=qtyOf(it.name);if(A&&B&&A.base===B.base)sc+=0.05;return sc;}
+async function fetchK(q){const key=kq(q);if(key in kCache)return kCache[key];try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'price',q:key})}),12000);const d=r.ok?await r.json():null;if(d&&d.ok===false){kFail=true;}else kFail=false;const items=(d&&d.items||[]).filter(x=>num(x.price)>0).map(x=>Object.assign(x,{score:kScore(q,x)})).sort((a,b)=>b.score-a.score);kCache[key]=items;return items;}catch(e){kCache[key]=[];return [];}}
 function renderScanResult(a){
 const price=num(a.price_for_everyone)||num(a.final_price),fin=num(a.final_price),store=String(a.store||mart),key=norm(a.name),mine=num(userK[key]),auto=a._k||null,uk=mine||(auto?num(auto.price):0);
 const link=`https://www.coupang.com/np/search?q=${encodeURIComponent(a.name)}`;
 const mq=qtyOf(a.name),kqt=auto?qtyOf(auto.name):mine?mq:null,mu=unitInfo(price,mq),ku=unitInfo(uk,kqt,mq);
 const cands=kCache[kq(a.name)],canAuto=online()&&!inFrame&&!mine&&!auto&&!cands;const pick=null;
-const kInfo=mine?'<small>직접 입력한 쿠팡 가격으로 비교했어요.</small>':auto?`<small>비교한 쿠팡 상품 · ${esc(auto.name)}${auto.rocket?' · 로켓배송':''}</small>`:pick?`<div class="kpick"><b>쿠팡에서 같은 상품을 골라주세요</b>${pick.map((x,i)=>`<button type="button" class="row" data-kp="${i}"><span><b>${esc(x.name)}</b><small>${won(num(x.price))}${x.rocket?' · 로켓배송':''}</small></span><span class="tag">이거예요</span></button>`).join('')}</div>`:canAuto?'<small class="kload"><span class="spin dark" aria-hidden="true"></span>쿠팡 가격을 찾고 있어요…</small>':'';
+const kInfo=!mine&&!auto&&cands&&!cands.length&&kFail?'<small>지금은 쿠팡 가격을 자동으로 불러오지 못했어요. 잠시 후 다시 찍거나 아래 버튼으로 확인해 주세요.</small>':mine?'<small>직접 입력한 쿠팡 가격으로 비교했어요.</small>':auto?`<small>비교한 쿠팡 상품 · ${esc(auto.name)}${auto.rocket?' · 로켓배송':''}</small>`:pick?`<div class="kpick"><b>쿠팡에서 같은 상품을 골라주세요</b>${pick.map((x,i)=>`<button type="button" class="row" data-kp="${i}"><span><b>${esc(x.name)}</b><small>${won(num(x.price))}${x.rocket?' · 로켓배송':''}</small></span><span class="tag">이거예요</span></button>`).join('')}</div>`:canAuto?'<small class="kload"><span class="spin dark" aria-hidden="true"></span>쿠팡 가격을 찾고 있어요…</small>':'';
 $('scanResult').innerHTML=`<div class="res"><small>${esc(store)} 가격표에서 읽었어요</small><b>${esc(a.name)}</b>${vsHTML(store,price,uk,mu,ku)}<p class="vline">${esc(vsLine(store,price,uk,mu,ku))}</p>${mu&&ku&&mu.label!==ku.label?'<small>두 상품의 단위가 달라서 총 가격으로 비교했어요</small>':''}${kInfo}${a.discount_condition&&fin&&fin!==price?`<small>${esc(a.discount_condition)} 적용 시 ${won(fin)}</small>`:''}${ended(a.event_period)?'<small class="warn">행사 기간이 끝났을 수 있어요</small>':''}${online()?`<a class="btn p huge" id="goK" href="${auto&&auto.url||link}" target="_blank" rel="noopener">${auto||mine?'쿠팡에서 더보기':'쿠팡에서 제품 찾기'}${chev}</a>`:'<small>인터넷이 연결되면 쿠팡에서 가격을 확인할 수 있어요.</small>'}<details class="kfix"><summary>${uk?'다른 상품이면 쿠팡 가격 직접 입력':'쿠팡 가격 직접 입력'}</summary><form class="mform" id="kForm"><input id="kIn" inputmode="numeric" placeholder="쿠팡에서 본 가격 (예: 59900)" aria-label="쿠팡 가격 입력"><button class="btn" type="submit">${mine?'수정':'비교'}</button></form></details></div>`;
 $('scanResult').hidden=false;
 if(a.name){const ex=recent.findIndex(x=>x.name===a.name&&x.store===store);const old=ex>=0?recent.splice(ex,1)[0]:{};recent.unshift({name:a.name,store,c:price||old.c||0,k:uk||old.k||0,url:auto&&auto.url||old.url||'',kn:auto&&auto.name||old.kn||'',t:Date.now()});saveRecent();renderResults();}
@@ -625,7 +625,7 @@ function offerPend(f,code){
 $('scanResult').innerHTML='<div class="res"><b>사진을 저장해둘까요?</b><p>인터넷이 되는 곳에서 이 화면을 다시 열면 바로 비교할 수 있어요.</p><button class="btn p" id="bPend" type="button">사진 저장하기</button></div>';$('scanResult').hidden=false;
 $('bPend').onclick=async()=>{const b=$('bPend');b.disabled=true;b.textContent='담는 중…';const img=await toData(await shrink(f,640));if(!img){b.disabled=false;b.textContent='사진 저장하기';return;}pend.push({id:Date.now(),img,code:code||'',t:Date.now()});savePend();renderList();b.textContent='담았어요 ✓';vmsg('사진을 저장했어요','인터넷이 되는 곳에서 첫 화면을 열면 바로 확인할 수 있어요');};}
 const onPick=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;e.target.value='';recognize(f,null);};
-async function recognize(f,pid){
+async function recognize(f,pid){Object.keys(kCache).forEach(k=>{if(!kCache[k].length)delete kCache[k];});
 const done=()=>{if(pid)removePend(pid);};
 if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(f);
 $('photoImg').src=lastUrl;$('photoImg').hidden=false;$('viewer').classList.add('has');$('scanResult').hidden=true;
@@ -671,7 +671,7 @@ vw.addEventListener('click',tap);vw.addEventListener('keydown',e=>{if(e.key==='E
 vmsg('가격표를 촬영해주세요','박스를 누르면 카메라가 켜져요');
 try{navigator.permissions&&navigator.permissions.query({name:'camera'}).then(s=>{if(s.state==='granted')startLive();}).catch(()=>{});}catch(e){}}
 document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderStatus();});
-const APP_V='1796286502';
+const APP_V='1796287068';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
