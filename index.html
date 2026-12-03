@@ -498,7 +498,7 @@ return null;}
 const AI_URL='https://zzicssa-ai.eun901002.workers.dev/';
 const AI_DAILY=30;
 function aiUse(){const k='coco-ai-'+ymd(Date.now());let n=0;try{n=+localStorage.getItem(k)||0;}catch(e){}if(n>=AI_DAILY)return false;try{localStorage.setItem(k,String(n+1));}catch(e){}return true;}
-async function askWorker(blob,kind){if(!aiUse())throw{code:'daily_limit'};const du=await toData(blob);const b64=du.slice(du.indexOf(',')+1);const ac=new AbortController();const t=setTimeout(()=>ac.abort(),50000);
+async function askWorker(blob,kind){const du=await toData(blob);const b64=du.slice(du.indexOf(',')+1);const ac=new AbortController();const t=setTimeout(()=>ac.abort(),50000);
 try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,mediaType:'image/jpeg',kind}),signal:ac.signal});
 if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'ai_error'};const d=await r.json();return d&&d.result&&typeof d.result==='object'?d.result:null;}finally{clearTimeout(t);}}
 async function askAI(img){
