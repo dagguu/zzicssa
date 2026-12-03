@@ -671,6 +671,9 @@ vw.addEventListener('click',tap);vw.addEventListener('keydown',e=>{if(e.key==='E
 vmsg('가격표를 촬영해주세요','박스를 누르면 카메라가 켜져요');
 try{navigator.permissions&&navigator.permissions.query({name:'camera'}).then(s=>{if(s.state==='granted')startLive();}).catch(()=>{});}catch(e){}}
 document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderStatus();});
+const APP_V='1796286431';
+const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
+checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
 renderMart();renderResults();renderStatus();
 }
