@@ -206,6 +206,7 @@ nav button[hidden]{display:none}
 .iplus{margin:0 0 18px;font-size:12.5px;color:var(--sub);line-height:1.5;background:var(--bg);border-radius:12px;padding:10px 12px;text-align:left}
 .iex{margin:-4px 0 16px}.iex img{display:block;width:100%;height:auto;max-height:200px;object-fit:contain;border-radius:14px;background:#E8590C}.iex figcaption{margin-top:6px;font-size:12px;color:var(--sub)}
 .intro h2{margin-bottom:14px}
+.itoday{display:block;margin:8px auto 0;border:0;background:none;color:var(--sub);font-size:13px;font-weight:600;text-decoration:underline;min-height:40px;padding:0 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -300,7 +301,7 @@ nav button[hidden]{display:none}
 <figure class="iex"><img src="ex-tag.jpg" alt="코스트코 가격표 예시: 크리넥스 보습소프트 미용티슈 18,790원" width="720" height="467"><figcaption>이런 가격표를 찍으면 돼요</figcaption></figure>
 <ol class="isteps"><li><span>1</span><div><b>가격표나 택을 찍어요</b><small>코스트코·트레이더스·이마트 어디든 OK</small></div></li><li><span>2</span><div><b>AI가 읽고 쿠팡에서 찾아요</b><small>상품명과 가격을 자동으로 인식해요</small></div></li><li><span>3</span><div><b>어디가 더 싼지 바로 보여줘요</b><small>100g당·10ml당 같은 양 기준으로 비교</small></div></li></ol>
 <p class="iplus">마트 안에서 인터넷이 안 돼도 사진을 저장해 두면 나중에 비교해 드려요. 장보기 메모와 가계부도 있어요.</p>
-<button type="button" class="btn p huge" id="introGo">시작하기</button></dialog>
+<button type="button" class="btn p huge" id="introGo">시작하기</button><button type="button" class="itoday" id="introToday">오늘 그만보기</button></dialog>
 <dialog id="rptDlg" class="rpt" aria-labelledby="rptT"><form method="dialog" id="rptForm"><h2 id="rptT">잘못된 정보 신고하기</h2><p class="rsub">알려주시면 확인해서 고칠게요.</p>
 <div class="chips rk2" id="rptKind" role="group" aria-label="신고 종류"><button type="button" data-k="가격이 틀려요" aria-pressed="true">가격이 틀려요</button><button type="button" data-k="상품명이 틀려요">상품명이 틀려요</button><button type="button" data-k="쿠팡 비교 상품이 달라요">쿠팡 비교 상품이 달라요</button><button type="button" data-k="기타">기타</button></div>
 <textarea id="rptText" rows="4" maxlength="800" placeholder="어떤 점이 틀렸는지 적어주세요 (예: 실제 가격은 21,990원이에요)" aria-label="신고 내용"></textarea>
@@ -733,8 +734,9 @@ if(k==='기타'&&!txt){$('rptText').focus();return;}const b=$('rptSend');b.disab
 const L=lastScan||{};try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'report',report:{kind:k,text:txt,name:L.name,store:L.store,c:L.c,k:L.k,kn:L.kn,url:L.url,mart}})}),10000);if(!r.ok)throw 0;
 $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확인해서 고칠게요!');}catch(err){toast('지금은 신고를 보낼 수 없어요. 잠시 후 다시 시도해 주세요.');}finally{b.disabled=false;b.textContent='신고 보내기';}};
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
-(()=>{let seen=false;try{seen=localStorage.getItem('coco-intro')==='1';}catch(e){}const d=$('introDlg');const lg=document.querySelector('.logo i');if(lg){const w=document.createElement('div');w.className='logo';w.style.cssText='display:flex;justify-content:center;margin:6px 0 22px;transform:scale(1.45)';w.appendChild(lg.cloneNode(true));d.querySelector('.ilogo').replaceWith(w);}const close=()=>{d.close();try{localStorage.setItem('coco-intro','1');}catch(e){}};$('introGo').onclick=close;d.addEventListener('cancel',()=>{try{localStorage.setItem('coco-intro','1');}catch(e){}});d.addEventListener('click',e=>{if(e.target===d)close();});if(!seen&&d.showModal)setTimeout(()=>d.showModal(),300);})();
-const APP_V='1796385810';
+(()=>{const today=new Date().toLocaleDateString('sv');let skip=false;try{skip=localStorage.getItem('coco-intro-skip')===today;}catch(e){}const d=$('introDlg');const lg=document.querySelector('.logo i');if(lg){const w=document.createElement('div');w.className='logo';w.style.cssText='display:flex;justify-content:center;margin:6px 0 22px;transform:scale(1.45)';w.appendChild(lg.cloneNode(true));d.querySelector('.ilogo').replaceWith(w);}
+$('introGo').onclick=()=>d.close();$('introToday').onclick=()=>{try{localStorage.setItem('coco-intro-skip',today);}catch(e){}d.close();};d.addEventListener('click',e=>{if(e.target===d)d.close();});if(!skip&&d.showModal)setTimeout(()=>d.showModal(),300);})();
+const APP_V='1796386014';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
