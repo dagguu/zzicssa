@@ -200,7 +200,7 @@ nav button[hidden]{display:none}
 .intro{border:0;border-radius:24px;padding:24px 22px 18px;max-height:92vh;overflow:auto;width:min(90vw,380px);background:var(--card);color:var(--ink);text-align:center}.intro::backdrop{background:rgba(0,0,0,.5)}
 .intro .ilogo{width:52px;height:52px;margin:0 auto 14px;border-radius:14px;background:var(--logo);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;letter-spacing:-1px}
 .intro h2{margin:0 0 18px;font-size:21px;line-height:1.4;letter-spacing:-.5px}
-.isteps{list-style:none;margin:0 0 14px;padding:0;text-align:left;display:flex;flex-direction:column;gap:12px}
+.isteps{list-style:none;margin:0 0 14px;padding:0;text-align:left;display:flex;flex-direction:column;gap:10px}
 .isteps li{display:flex;gap:12px;align-items:center}.isteps span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--blueText);font-weight:800;font-size:14px;display:grid;place-items:center}
 .isteps b{display:block;font-size:15px}.isteps small{display:block;font-size:12.5px;color:var(--sub);margin-top:1px}
 .iplus{margin:0 0 18px;font-size:12.5px;color:var(--sub);line-height:1.5;background:var(--bg);border-radius:12px;padding:10px 12px;text-align:left}
@@ -299,7 +299,7 @@ nav button[hidden]{display:none}
 <button type="button" class="rptlink" id="rptOpen">잘못된 정보 신고하기 ›</button>
 <dialog id="introDlg" class="intro" aria-labelledby="introT"><div class="ilogo" aria-hidden="true">ㅉㅆ</div><h2 id="introT">가격표만 찍으면<br>어디가 더 싼지 알려드려요</h2>
 <figure class="iex"><img src="ex-tag.jpg" alt="코스트코 가격표 예시: 크리넥스 보습소프트 미용티슈 18,790원" width="720" height="467"><figcaption>이런 가격표를 찍으면 돼요</figcaption></figure>
-<ol class="isteps"><li><span>1</span><div><b>가격표나 택을 찍어요</b><small>코스트코·트레이더스·이마트 어디든 OK</small></div></li><li><span>2</span><div><b>AI가 읽고 쿠팡에서 찾아요</b><small>상품명과 가격을 자동으로 인식해요</small></div></li><li><span>3</span><div><b>어디가 더 싼지 바로 보여줘요</b><small>100g당·10ml당 같은 양 기준으로 비교</small></div></li></ol>
+<ol class="isteps"><li><span>1</span><div><b>가격표나 택을 찍어요</b></div></li><li><span>2</span><div><b>AI가 읽고 쿠팡에서 찾아요</b></div></li><li><span>3</span><div><b>어디가 더 싼지 바로 보여줘요</b></div></li></ol>
 <p class="iplus">마트 안에서 인터넷이 안 돼도 사진을 저장해 두면 나중에 비교해 드려요. 장보기 메모와 가계부도 있어요.</p>
 <button type="button" class="btn p huge" id="introGo">시작하기</button><button type="button" class="itoday" id="introToday">오늘 그만보기</button></dialog>
 <dialog id="rptDlg" class="rpt" aria-labelledby="rptT"><form method="dialog" id="rptForm"><h2 id="rptT">잘못된 정보 신고하기</h2><p class="rsub">알려주시면 확인해서 고칠게요.</p>
@@ -736,7 +736,7 @@ $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확�
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
 (()=>{const today=new Date().toLocaleDateString('sv');let skip=false;try{skip=localStorage.getItem('coco-intro-skip')===today;}catch(e){}const d=$('introDlg');const lg=document.querySelector('.logo i');if(lg){const w=document.createElement('div');w.className='logo';w.style.cssText='display:flex;justify-content:center;margin:6px 0 22px;transform:scale(1.45)';w.appendChild(lg.cloneNode(true));d.querySelector('.ilogo').replaceWith(w);}
 $('introGo').onclick=()=>d.close();$('introToday').onclick=()=>{try{localStorage.setItem('coco-intro-skip',today);}catch(e){}d.close();};d.addEventListener('click',e=>{if(e.target===d)d.close();});if(!skip&&d.showModal)setTimeout(()=>d.showModal(),300);})();
-const APP_V='1796386014';
+const APP_V='1796386240';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
