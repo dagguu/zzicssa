@@ -185,7 +185,7 @@ nav button[hidden]{display:none}
 #mTab[hidden]{display:none}
 .vex{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px}
 .vexh{font-size:12px;color:#B0B8C1;font-weight:700;letter-spacing:.2px}
-.tagx{position:relative;width:200px;background:#fff;color:#191F28;border-radius:8px;padding:12px 14px 10px;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.35);transform:rotate(-2deg)}
+.tagx{position:relative;width:200px;background:#fff;color:#191F28;border-radius:8px;padding:12px 14px 10px;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .tagx .tno{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.5px}
 .tagx .bars{display:inline-block;width:46px;height:14px;background:repeating-linear-gradient(90deg,#191F28 0 2px,transparent 2px 4px,#191F28 4px 5px,transparent 5px 7px)}
 .tagx .tnm,.tagx .tpr{position:relative;display:block;outline:2px dashed var(--btn);outline-offset:3px;border-radius:3px}
@@ -219,7 +219,7 @@ nav button[hidden]{display:none}
 <div class="vex" id="vEx" aria-hidden="true"></div>
 <p id="vMsg">가격표를 촬영해주세요<small>상품번호와 가격이 잘 보이게 찍어주세요</small></p>
 </label>
-<div class="tips" aria-label="촬영 요령"><span class="ok">✓ 가격표 전체가 나오게</span><span class="ng">✕ 상품만 찍기</span><span class="ng">✕ 가격표 잘림</span></div>
+<div class="tips" aria-label="촬영 요령"><span class="ok">✓ 상품명·가격이 보이게</span><span class="ng">✕ 상품만 찍기</span><span class="ng">✕ 가격표 잘림</span></div>
 <div class="two">
 <label class="camBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>가격표 찍기<input type="file" id="cam" accept="image/*" capture="environment"></label>
 <label class="camBtn alt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>앨범에서 선택<input type="file" id="album" accept="image/*"></label>
@@ -321,7 +321,7 @@ let mart='코스트코';try{const sv=localStorage.getItem('coco-mart');if(sv==='
 const ML=()=>mart==='기타'?'마트':mart,SN=x=>(!x||x==='기타'||x==='마트')?ML():x;
 const HINT={'코스트코':'상품번호와 가격이 잘 보이게 찍어주세요','트레이더스':'바코드와 가격이 잘 보이게 찍어주세요','기타':'이마트·홈플러스·편의점 어디든, 상품명과 가격이 잘 보이게 찍어주세요'};
 const EX={'코스트코':['688911','오마뎅 부산떡볶이<br>352G X 5','13,790'],'트레이더스':['8801234567890','양념 소불고기<br>1.2KG','19,980'],'기타':['','농심 신라면<br>120G X 5입','4,980']};
-function renderEx(){const e=EX[mart]||EX['기타'];$('vEx').innerHTML=`<small class="vexh">이렇게 찍어주세요</small><div class="tagx">${e[0]?`<span class="tno">${mart==='트레이더스'?'<i class="bars"></i>':''}${e[0]}</span>`:''}<b class="tnm">${e[1]}<em>상품명</em></b><span class="tpr">${e[2]}<small>원</small><em>가격</em></span></div>`;}
+function renderEx(){const e=EX[mart]||EX['기타'];$('vEx').innerHTML=`<small class="vexh">상품명과 가격만 보이면 돼요 · 가격표·택 모두 OK</small><div class="tagx">${e[0]?`<span class="tno">${mart==='트레이더스'?'<i class="bars"></i>':''}${e[0]}</span>`:''}<b class="tnm">${e[1]}<em>상품명</em></b><span class="tpr">${e[2]}<small>원</small><em>가격</em></span></div>`;}
 function renderMart(){renderEx();document.documentElement.classList.toggle('tr',mart==='트레이더스');document.querySelectorAll('#martSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mart===mart));if(!$('viewer').classList.contains('has')&&!$('viewer').classList.contains('busy')&&!$('viewer').classList.contains('live'))$('vMsg').innerHTML='가격표를 촬영해주세요<small>'+HINT[mart]+'</small>';const mm=$('mMart');if(mm)mm.textContent=ML();}
 $('martSel').addEventListener('click',e=>{const b=e.target.closest('[data-mart]');if(!b||b.dataset.mart===mart)return;mart=b.dataset.mart;try{localStorage.setItem('coco-mart',mart);}catch(x){}bestTab='on';renderMart();renderStatus();});
 try{cart=JSON.parse(localStorage.getItem('coco-cart')||'[]').filter(no=>P.some(p=>p.no===no));}catch(e){cart=[];}
@@ -719,7 +719,7 @@ if(k==='기타'&&!txt){$('rptText').focus();return;}const b=$('rptSend');b.disab
 const L=lastScan||{};try{const r=await withTimeout(fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'report',report:{kind:k,text:txt,name:L.name,store:L.store,c:L.c,k:L.k,kn:L.kn,url:L.url,mart}})}),10000);if(!r.ok)throw 0;
 $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확인해서 고칠게요!');}catch(err){toast('지금은 신고를 보낼 수 없어요. 잠시 후 다시 시도해 주세요.');}finally{b.disabled=false;b.textContent='신고 보내기';}};
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
-const APP_V='1796385102';
+const APP_V='1796385260';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
