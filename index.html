@@ -489,7 +489,7 @@ const ONLINE={'커클랜드 3겹 화장지 30롤':25990,'콜게이트 치약 250
 const GBEST=['신라면 멀티팩','햇반 210g×24','코카콜라 1.5L×12','맥심 모카골드 180T','크리넥스 3겹 화장지 30롤','하기스 기저귀','비비고 왕교자','다우니 섬유유연제','삼다수 2L×12','서울우유 1L×2'];
 const TBEST=['트레이더스 양념 소불고기','트레이더스 패밀리 초밥','트레이더스 쿠키슈','미국산 프라임 스테이크','돈시몬 착즙 오렌지주스 1L×2'];
 const TBEST2=['프리미엄 양장피','훈제 삼겹살','곤드레 나물밥 300g×5','대용량 생연어','샤또블랑 미니 크로아상 생지'];
-const BEST2=['게살','커클랜드 그릭요거트','우삼겹 낙곱새 밀키트','로티세리 치킨','양념 소불고기','수플레 치즈케익','부추고기순대'];
+const BEST2=['게집 게살','커클랜드 그릭요거트','우삼겹 낙곱새 밀키트','로티세리 치킨','양념 소불고기','수플레 치즈케익','부추고기순대'];
 const bestClick=e=>{const b=e.target.closest('[data-best]');if(!b)return;const n=b.dataset.best;const ex=memo.find(x=>x.name===n);if(ex){memo=memo.filter(x=>x!==ex);}else memo.push({id:Date.now(),name:n,done:false});saveMemo();renderMemo();};
 let bestTab='on';
 $('mBest').addEventListener('click',bestClick);
@@ -767,7 +767,7 @@ $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확�
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
 (()=>{const today=new Date().toLocaleDateString('sv');let skip=false;try{skip=localStorage.getItem('coco-intro-skip')===today;}catch(e){}const d=$('introDlg');const lg=document.querySelector('.logo i');if(lg){const w=document.createElement('div');w.className='logo';w.style.cssText='display:flex;justify-content:center;margin:6px 0 22px;transform:scale(1.45)';w.appendChild(lg.cloneNode(true));d.querySelector('.ilogo').replaceWith(w);}
 $('introGo').onclick=()=>d.close();$('introToday').onclick=()=>{try{localStorage.setItem('coco-intro-skip',today);}catch(e){}d.close();};d.addEventListener('click',e=>{if(e.target===d)d.close();});if(!skip&&d.showModal)setTimeout(()=>d.showModal(),300);})();
-const APP_V='1796454866';
+const APP_V='1796455019';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
