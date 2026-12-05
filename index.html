@@ -174,6 +174,11 @@ nav button[aria-current=page]{color:var(--blueText);font-weight:700}
 .kpick{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}.kpick>b{font-size:14px;margin-bottom:2px}.kpick .row{padding:10px 0}.linkbtn{border:0;background:none;padding:0;color:var(--blueText);font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer}
 .row>span:first-child{min-width:0}.row .tag{flex:none;white-space:nowrap}
 nav button[hidden]{display:none}
+.hd{padding:4px 20px 10px}.hd h1{margin:0;font-size:22px;font-weight:800}.hd p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.hq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px 12px}.hq button{border:0;background:var(--card);border-radius:16px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}.hq button i{font-style:normal;font-size:24px;line-height:1;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--soft)}.hq button[aria-pressed=true]{outline:2px solid var(--blue)}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.hc{position:relative;cursor:pointer;min-width:0}.hc .im{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--bg)}.hc img{width:100%;height:100%;object-fit:cover;display:block}.hc .rkb{position:absolute;left:0;top:0;background:var(--ink);color:var(--card);font-size:12px;font-weight:800;padding:3px 8px;border-radius:14px 0 10px 0}.hc .add{position:absolute;right:6px;bottom:6px;width:32px;height:32px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:20px;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.18);cursor:pointer}.hc .add[aria-pressed=true]{background:var(--btn);color:var(--onBtn);font-size:15px}.hc .rt{display:inline-block;margin-top:7px;font-size:11px;font-weight:800;color:#2B7FE0}.hc .nm{margin:3px 0 2px;font-size:13px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hc .pr{font-size:16px;font-weight:800;color:var(--ink)}.hc .pr em{font-style:normal;color:#F04452;margin-right:4px}
+.hmart{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:var(--soft);color:var(--blueText);border-radius:14px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer;text-align:left}
+
 .side.tap{cursor:pointer}.side .go{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blueText)}
 .okm{position:absolute;left:50%;top:42%;z-index:3;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:var(--btn);color:var(--onBtn);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:okpop .35s cubic-bezier(.2,1.4,.4,1) both;transition:opacity .45s,transform .45s}.okm.out{opacity:0;transform:scale(.8)}@keyframes okpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.okm{animation:none}}
 .side .unit{display:block;margin-top:2px;font-size:12px;color:var(--sub);font-weight:600}
@@ -275,6 +280,21 @@ nav button[hidden]{display:none}
 <div class="btns" id="lBtns"></div>
 </section>
 
+<section class="view" id="vDeal" hidden>
+<div class="hd"><h1>핫딜</h1><p>쿠팡 특가와 인기 상품을 모았어요</p></div>
+<div class="hq" id="hQuick">
+<button type="button" data-hq="gold" aria-pressed="true"><i>⚡</i>오늘의 특가</button>
+<button type="button" data-hq="1012" aria-pressed="false"><i>🍱</i>식품 베스트</button>
+<button type="button" data-hq="1014" aria-pressed="false"><i>🧻</i>생활 베스트</button>
+<button type="button" data-hq="mart" aria-pressed="false"><i>🛒</i>마트 할인</button>
+</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="hTitle">오늘의 특가</h2><small id="hSub" style="font-size:12px;color:var(--mute)"></small></div>
+<div class="cpc" id="hCats" hidden></div>
+<div id="hBody"></div>
+<small class="src" id="hSrc"></small>
+</div>
+</section>
 <section class="view" id="vMemo" hidden>
 <div style="padding:4px 20px 12px"><h1 style="margin:0;font-size:22px;font-weight:800">장보기 메모</h1><p style="margin:2px 0 0;font-size:13px;color:var(--sub)"><span id="mMart">코스트코</span> 가기 전에 살 것을 적어두세요</p></div>
 <div class="card">
@@ -323,6 +343,7 @@ nav button[hidden]{display:none}
 <nav><div>
 <button id="tHome" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg>비교하기</button>
 <button id="tList" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6"/></svg><span id="tListLabel">장바구니</span></button>
+<button id="tDeal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.8 1.2 2.8 2.2 3C11 9 11 6 12 3z"/></svg>핫딜</button>
 <button id="tMemo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg>메모</button>
 <button id="tBook"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>가계부</button>
 </div></nav>
@@ -458,12 +479,12 @@ $('lSum').innerHTML=on&&items.length===1?`<a class="sum" href="${coupangUrl(item
 $('lBtns').innerHTML=!items.length||on?'':'<span class="btn" aria-disabled="true">인터넷 연결 기다리는 중…</span>';
 }
 function show(v){
-$('vHome').hidden=v!=='home';$('vDetail').hidden=v!=='detail';$('vList').hidden=v!=='list';$('vBook').hidden=v!=='book';$('vMemo').hidden=v!=='memo';
-const tab=v==='list'?'tList':v==='book'?'tBook':v==='memo'?'tMemo':'tHome';
-['tHome','tList','tMemo','tBook'].forEach(id=>{if(id===tab)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');});
+$('vHome').hidden=v!=='home';$('vDetail').hidden=v!=='detail';$('vList').hidden=v!=='list';$('vBook').hidden=v!=='book';$('vMemo').hidden=v!=='memo';$('vDeal').hidden=v!=='deal';
+const tab=v==='list'?'tList':v==='book'?'tBook':v==='memo'?'tMemo':v==='deal'?'tDeal':'tHome';
+['tHome','tList','tDeal','tMemo','tBook'].forEach(id=>{if(id===tab)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');});
 $('disc').hidden=v==='book'||v==='memo';
 if(v!=='home')stopLive();
-if(v==='book')renderBook();if(v==='memo')renderMemo();
+if(v==='book')renderBook();if(v==='memo')renderMemo();if(v==='deal')renderHot();
 if(v==='detail')requestAnimationFrame(drawChart);
 window.scrollTo(0,0);
 }
@@ -509,6 +530,40 @@ function renderCp(has){const c=cpCache[cpCat];const chips=`<div class="cpc">${CP
 if(!c){$('mBest').innerHTML=chips+`<p class="cpm">${online()&&!inFrame?'쿠팡 인기 상품을 불러오고 있어요…':'인터넷이 연결되면 쿠팡 인기 상품을 보여드려요'}</p>`;$('mSrc').textContent='쿠팡 카테고리별 베스트 · 쿠팡 파트너스 제공';if(online()&&!inFrame&&c!==null){cpCache[cpCat]=undefined;fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'best',cat:cpCat})}).then(r=>r.ok?r.json():null).then(d=>{cpCache[d&&d.cat||cpCat]=d&&d.items&&d.items.length?d.items:null;if(bestTab==='cp')renderMemo();}).catch(()=>{cpCache[cpCat]=null;if(bestTab==='cp')renderMemo();});}return;}
 $('mBest').innerHTML=chips+c.map((x,i)=>`<div class="rk"><span class="no">${i+1}</span><div class="rn" role="link" tabindex="0" data-cpurl="${esc(x.url)}"><b>${esc(x.name)}</b><small>쿠팡 ${won(num(x.price))}${x.rocket?' · 로켓배송':''}</small></div><button class="add" type="button" data-best="${esc(x.name)}" aria-pressed="${has(x.name)}" aria-label="${esc(x.name)} ${has(x.name)?'빼기':'메모에 담기'}">${has(x.name)?'✓':'+'}</button></div>`).join('');
 $('mSrc').textContent='쿠팡 카테고리별 베스트 · 이름을 누르면 쿠팡 상품으로 가요';}
+
+/* 핫딜 탭 */
+let hq='gold',hCat='1012';const hCache={};
+const HCATS=CPCATS;
+function hLoad(key){if(hCache[key]!==undefined||!online()||inFrame)return;hCache[key]='busy';const body=key==='gold'?{kind:'goldbox'}:{kind:'best',cat:key};
+fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null).then(d=>{hCache[key]=d&&d.items&&d.items.length?d.items:null;if(!$('vDeal').hidden)renderHot();}).catch(()=>{hCache[key]=null;if(!$('vDeal').hidden)renderHot();});}
+function hCard(x,i,top){const has=memo.some(m=>m.name===x.name);const dc=num(x.dc);
+return `<div class="hc" role="link" tabindex="0" data-hurl="${esc(x.url)}"><div class="im">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${top&&i<10?`<span class="rkb">${i+1}</span>`:''}<button class="add" type="button" data-hadd="${i}" aria-pressed="${has}" aria-label="${esc(x.name)} ${has?'메모에서 빼기':'메모에 담기'}">${has?'✓':'+'}</button></div>${x.rocket?'<span class="rt">로켓배송</span>':x.free?'<span class="rt" style="color:var(--sub)">무료배송</span>':''}<p class="nm">${esc(x.name)}</p><div class="pr">${dc>0?`<em>${dc}%</em>`:''}${won(num(x.price))}</div></div>`;}
+function renderHot(){
+$('hQuick').querySelectorAll('[data-hq]').forEach(b=>{const k=b.dataset.hq;b.setAttribute('aria-pressed',String(k===hq||(hq==='cat'&&k===hCat)));});
+const isCat=hq!=='gold'&&hq!=='mart';
+$('hCats').hidden=!isCat;
+if(isCat)$('hCats').innerHTML=HCATS.map(([id,l])=>`<button type="button" data-hcat="${id}" aria-pressed="${id===hCat}">${l}</button>`).join('');
+if(hq==='mart'){$('hTitle').textContent='이번 주 마트 할인';$('hSub').textContent='';$('hSrc').textContent='';
+$('hBody').innerHTML=`<p style="margin:6px 0 12px;font-size:14px;color:var(--sub)">코스트코·트레이더스 이번 주 할인 상품을 쿠팡 가격과 비교해 보세요.</p><button type="button" class="hmart" data-hmart="코스트코">코스트코 할인 보기${chev}</button><div style="height:8px"></div><button type="button" class="hmart" data-hmart="트레이더스">트레이더스 할인 보기${chev}</button>`;return;}
+const key=hq==='gold'?'gold':hCat;
+$('hTitle').textContent=hq==='gold'?'오늘의 특가':'카테고리 베스트';
+$('hSub').textContent=hq==='gold'?'쿠팡 골드박스 · 매일 바뀌어요':'쿠팡 실시간 인기';
+$('hSrc').textContent='쿠팡 파트너스 제공 · 가격은 쿠팡에서 바뀔 수 있어요';
+const c=hCache[key];
+if(!online()||inFrame){$('hBody').innerHTML='<p class="cpm">인터넷이 연결되면 핫딜을 보여드려요</p>';return;}
+if(c===undefined||c==='busy'){hLoad(key);$('hBody').innerHTML='<p class="cpm">핫딜을 불러오고 있어요…</p>';return;}
+if(c===null){$('hBody').innerHTML='<p class="cpm">지금은 핫딜을 불러오지 못했어요. <button type="button" class="rm" data-hretry="1">다시 시도</button></p>';return;}
+$('hBody').innerHTML=`<div class="hgrid">${c.map((x,i)=>hCard(x,i,true)).join('')}</div>`;}
+$('vDeal').addEventListener('click',e=>{
+const q=e.target.closest('[data-hq]');if(q){const k=q.dataset.hq;if(k==='1012'||k==='1014'){hq='cat';hCat=k;}else hq=k;renderHot();return;}
+const hc=e.target.closest('[data-hcat]');if(hc){hCat=hc.dataset.hcat;hq='cat';renderHot();return;}
+const rt=e.target.closest('[data-hretry]');if(rt){delete hCache[hq==='gold'?'gold':hCat];renderHot();return;}
+const hm=e.target.closest('[data-hmart]');if(hm){const m=hm.dataset.hmart;const b=document.querySelector(`#martSel [data-mart="${m}"]`);if(b)b.click();cur=null;show('home');setTimeout(()=>{const d=$('dealCard');if(d&&!d.hidden)d.scrollIntoView({behavior:'smooth',block:'start'});},250);return;}
+const ad=e.target.closest('[data-hadd]');if(ad){const list=hCache[hq==='gold'?'gold':hCat]||[];const x=list[+ad.dataset.hadd];if(!x)return;const ex=memo.find(m=>m.name===x.name);if(ex){memo=memo.filter(m=>m!==ex);toast('메모에서 뺐어요');}else{memo.push({id:Date.now(),name:x.name,done:false});kp[x.name]={t:Date.now(),price:num(x.price),name:x.name,url:x.url};try{localStorage.setItem('coco-kp',JSON.stringify(kp));}catch(e){}toast('장보기 메모에 담았어요');}saveMemo();renderHot();return;}
+const u=e.target.closest('[data-hurl]');if(u){window.open(u.dataset.hurl,'_blank','noopener');}
+});
+$('vDeal').addEventListener('keydown',e=>{if(e.key==='Enter'){const u=e.target.closest('[data-hurl]');if(u&&e.target===u)window.open(u.dataset.hurl,'_blank','noopener');}});
+$('tDeal').onclick=()=>show('deal');
 function renderMemo(){
 $('mWarn').hidden=canStore;
 const has=n=>memo.some(x=>x.name===n),list=mart==='기타'?GBEST:mart==='트레이더스'?(bestTab==='sns'?TBEST2:TBEST):(bestTab==='sns'?BEST2:BEST);
@@ -778,7 +833,7 @@ $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확�
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
 (()=>{const today=new Date().toLocaleDateString('sv');let skip=false;try{skip=localStorage.getItem('coco-intro-skip')===today;}catch(e){}const d=$('introDlg');const lg=document.querySelector('.logo i');if(lg){const w=document.createElement('div');w.className='logo';w.style.cssText='display:flex;justify-content:center;margin:6px 0 22px;transform:scale(1.45)';w.appendChild(lg.cloneNode(true));d.querySelector('.ilogo').replaceWith(w);}
 $('introGo').onclick=()=>d.close();$('introToday').onclick=()=>{try{localStorage.setItem('coco-intro-skip',today);}catch(e){}d.close();};d.addEventListener('click',e=>{if(e.target===d)d.close();});if(!skip&&d.showModal)setTimeout(()=>d.showModal(),300);})();
-const APP_V='1796462739';
+const APP_V='1796462983';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
