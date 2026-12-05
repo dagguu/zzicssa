@@ -370,11 +370,11 @@ function renderDeals(){const st=mart==='기타'?'기타':mart,seen=new Set(),all
 all.sort((a,b)=>(b.reg-b.fin)/b.reg-(a.reg-a.fin)/a.reg);
 $('dealCard').hidden=!all.length;if(!all.length)return;
 $('dealTitle').textContent=`이번 주 ${ML()} 할인 ${all.length}개`;
-$('dealSub').textContent='매장 가격표와 사용자 제보로 모았어요 · 누르면 쿠팡과 비교해요';
+$('dealSub').textContent=(mart==='트레이더스'?'트레이더스 전단·사용자 제보로 모았어요':'매장 가격표와 사용자 제보로 모았어요')+' · 누르면 쿠팡과 비교해요';
 const show=dealOpen?all:all.slice(0,5);
-$('dealList').innerHTML=show.map(x=>{const off=x.reg>x.fin?x.reg-x.fin:0;return `<button class="row" data-deal="${all.indexOf(x)}"><span><b>${esc(x.name)}</b><small>${x.reg>x.fin?`<s>${won(x.reg)}</s> → `:''}<strong>${won(x.fin)}</strong>${dealEnd(x.period)?' · '+dealEnd(x.period):''}${x.src==='사용자 제보'?' · 제보':''}</small></span>${off?`<span class="tag">-${won(off)}</span>`:''}</button>`;}).join('');
+$('dealList').innerHTML=show.map(x=>{const off=x.reg>x.fin?x.reg-x.fin:0;return `<button class="row" data-deal="${all.indexOf(x)}"><span><b>${esc(x.name)}</b><small>${x.reg>x.fin?`<s>${won(x.reg)}</s> → `:''}<strong>${won(x.fin)}</strong>${dealEnd(x.period)?' · '+dealEnd(x.period):''}${x.cond?' · '+esc(x.cond):''}${x.src==='사용자 제보'?' · 제보':''}</small></span>${off?`<span class="tag">-${won(off)}</span>`:''}</button>`;}).join('');
 $('dealMore').hidden=all.length<=5;$('dealMore').textContent=dealOpen?'접기':`${all.length-5}개 더보기`;
-$('dealList').onclick=e=>{const b=e.target.closest('[data-deal]');if(!b)return;const x=all[+b.dataset.deal];$('scanResult').hidden=true;renderScanResult({store:x.store==='기타'?ML():x.store,name:x.name,price_for_everyone:x.fin,regular_price:x.reg,event_period:x.period,_fromDeal:1});setTimeout(()=>$('scanResult').scrollIntoView({behavior:'smooth',block:'center'}),50);};}
+$('dealList').onclick=e=>{const b=e.target.closest('[data-deal]');if(!b)return;const x=all[+b.dataset.deal];$('scanResult').hidden=true;renderScanResult({store:x.store==='기타'?ML():x.store,name:x.name,price_for_everyone:x.fin,regular_price:x.reg,event_period:x.period,_fromDeal:1,discount_condition:x.cond||null});setTimeout(()=>$('scanResult').scrollIntoView({behavior:'smooth',block:'center'}),50);};}
 $('dealMore').onclick=()=>{dealOpen=!dealOpen;renderDeals();};
 function renderResults(){
 const raw=$('q').value.trim(),q=raw.replace(/\s/g,'').toLowerCase();
@@ -759,7 +759,7 @@ $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확�
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
 (()=>{const today=new Date().toLocaleDateString('sv');let skip=false;try{skip=localStorage.getItem('coco-intro-skip')===today;}catch(e){}const d=$('introDlg');const lg=document.querySelector('.logo i');if(lg){const w=document.createElement('div');w.className='logo';w.style.cssText='display:flex;justify-content:center;margin:6px 0 22px;transform:scale(1.45)';w.appendChild(lg.cloneNode(true));d.querySelector('.ilogo').replaceWith(w);}
 $('introGo').onclick=()=>d.close();$('introToday').onclick=()=>{try{localStorage.setItem('coco-intro-skip',today);}catch(e){}d.close();};d.addEventListener('click',e=>{if(e.target===d)d.close();});if(!skip&&d.showModal)setTimeout(()=>d.showModal(),300);})();
-const APP_V='1796428960';
+const APP_V='1796454668';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
