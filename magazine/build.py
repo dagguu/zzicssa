@@ -37,7 +37,7 @@ p{margin:0 0 16px;font-size:16px}h2{font-size:21px;line-height:1.4;margin:38px 0
 .rel h3{font-size:17px;margin:36px 0 6px}.list a{display:flex;gap:14px;align-items:center;text-decoration:none;padding:16px 0;border-bottom:1px solid #F2F4F6}.list i{flex:none;font-style:normal;font-size:30px;width:64px;height:64px;border-radius:16px;background:#F2F4F6;display:grid;place-items:center}
 .list b{display:block;font-size:16px;line-height:1.4}.list small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:#8B95A1}.list em{font-style:normal;font-size:12px;color:#B0B8C1}
 .tags{margin:26px 0 0;font-size:13px;color:#8B95A1}footer{text-align:center;font-size:12px;color:#8B95A1;padding:24px 20px 40px;line-height:1.6}
-.faq b{display:block;margin-top:14px}"""
+.faq b{display:block;margin-top:14px}.cd{font-size:14px;color:#4E5968;margin:-4px 0 12px}.cd b{color:#191F28;letter-spacing:.5px}.tags{line-height:2}.tags span{display:inline-block;background:#F2F4F6;color:#4E5968;border-radius:999px;padding:2px 10px;margin:0 4px 4px 0}"""
 
 def head(title, desc, url, extra=''):
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -66,13 +66,14 @@ for p in posts:
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "매거진", "item": f'{SITE}/magazine/'}, {"@type": "ListItem", "position": 2, "name": p['title'], "item": url}]}]}
     if p.get('faq'):
         ld['@graph'].append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f['q'], "acceptedAnswer": {"@type": "Answer", "text": f['a']}} for f in p['faq']]})
-    b = [head(f'{p["title"]} | 마트찍싸 매거진', p['desc'], url, f'<meta property="article:published_time" content="{p["date"]}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')]
+    b = [head(f'{p["title"]} | 마트찍싸 매거진', p['desc'], url, f'<meta name="keywords" content="{e(",".join(p["tags"]))}"><meta property="article:published_time" content="{p["date"]}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')]
     b.append(f'<p class="bc"><a href="/magazine/">매거진</a> · {e(p["cat"])}</p><h1>{e(p["title"])}</h1><p class="meta">{kdate(p["date"])} 업로드{" · " + kdate(p["updated"]) + " 수정" if p["updated"] != p["date"] else ""} · 마트찍싸</p>')
     if p.get('summary'):
         b.append('<div class="sum"><b>3줄 요약</b><ul>' + ''.join(f'<li>{e(s)}</li>' for s in p['summary']) + '</ul></div>')
     for para in p.get('intro', []): b.append(f'<p>{e(para)}</p>')
     for i, it in enumerate(p['items'], 1):
         b.append(f'<section class="it"><h2><span class="n">{i}.</span>{e(it["name"])}</h2>')
+        if it.get('code'): b.append(f'<p class="cd">코스트코 상품번호 <b>{e(it["code"])}</b></p>')
         d = it.get('deal')
         if d:
             b.append(f'<div class="dl"><span><s>{won(d["reg"])}</s>{won(d["fin"])}</span><span style="background:#F2F4F6;color:#4E5968">{e(d["period"])}</span>{"<span style=\"background:#F2F4F6;color:#4E5968\">" + e(d["src"]) + "</span>" if d.get("src") else ""}</div>')
@@ -85,7 +86,7 @@ for p in posts:
     if p.get('faq'):
         b.append('<section class="faq"><h2>자주 묻는 질문</h2>' + ''.join(f'<b>Q. {e(f["q"])}</b><p>{e(f["a"])}</p>' for f in p['faq']) + '</section>')
     b.append('<a class="cta" href="/"><b>📸 마트 가격표, 찍기만 하세요</b><span>코스트코·트레이더스 가격표를 찍으면 쿠팡 가격과 바로 비교해 드려요 ›</span></a>')
-    if p['tags']: b.append('<p class="tags">' + ' '.join('#' + e(t) for t in p['tags']) + '</p>')
+    if p['tags']: b.append('<p class="tags">' + ''.join('<span>#' + e(t) + '</span>' for t in p['tags']) + '</p>')
     rel = [x for x in posts if x is not p][:4]
     if rel: b.append('<div class="rel"><h3>다른 글</h3>' + listing(rel) + '</div>')
     b.append(FOOT)
