@@ -21,6 +21,86 @@ posts.sort(key=lambda p: (p['date'], p['slug']), reverse=True)
 slugs = [p['slug'] for p in posts]
 assert len(slugs) == len(set(slugs)), 'slug 중복'
 
+# ---- 썸네일 이미지 (네이버 검색·공유용) ----
+def make_thumbs(p):
+    """magazine/<slug>/thumb.png (1200x630) + thumb-s.png (400x400). 실패하면 None"""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception:
+        return False
+    import glob as _g
+    def font(sz, bold=True):
+        for f in (['/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'] if bold else []) + ['/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'] + _g.glob('/usr/share/fonts/**/*CJK*Bold*', recursive=True):
+            try: return ImageFont.truetype(f, sz, index=1)
+            except Exception:
+                try: return ImageFont.truetype(f, sz)
+                except Exception: pass
+        return None
+    if not font(40): return False
+    COL = {'코스트코 할인': (240, 68, 82), '코스트코 vs 쿠팡': (25, 31, 40), '코스트코 꿀팁': (0, 166, 110)}.get(p['cat'], (49, 130, 246))
+    def emoji_img(sz):
+        try:
+            ef = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109)
+            im = Image.new('RGBA', (160, 160), (0, 0, 0, 0)); ImageDraw.Draw(im).text((12, 12), p['emoji'], font=ef, embedded_color=True)
+            bb = im.getbbox()
+            if not bb: return None
+            return im.crop(bb).resize((sz, sz), Image.LANCZOS)
+        except Exception:
+            return None
+    def wrap(d, text, f, width, maxl):
+        lines, cur = [], ''
+        for w in text.replace(',', ', ').split(' '):
+            if not w: continue
+            t = (cur + ' ' + w).strip()
+            if d.textlength(t, font=f) <= width: cur = t
+            else:
+                if cur: lines.append(cur)
+                cur = w
+                while d.textlength(cur, font=f) > width:  # 한 단어가 너무 길면 자르기
+                    k = len(cur)
+                    while k > 1 and d.textlength(cur[:k], font=f) > width: k -= 1
+                    lines.append(cur[:k]); cur = cur[k:]
+        if cur: lines.append(cur)
+        if len(lines) > maxl:
+            lines = lines[:maxl]; lines[-1] = lines[-1].rstrip(' ,') + '…'
+        return lines
+    logo = None
+    try: logo = Image.open(os.path.join(MAG, 'logo.png')).convert('RGBA')
+    except Exception: pass
+    out = os.path.join(MAG, p['slug'])
+    os.makedirs(out, exist_ok=True)
+    for W, H, fs, maxl, name in ((1200, 630, 64, 3, 'thumb.png'), (400, 400, 40, 4, 'thumb-s.png')):
+        im = Image.new('RGB', (W, H), COL); d = ImageDraw.Draw(im)
+        pad = 60 if W > 500 else 30
+        fc = font(28 if W > 500 else 18, False)
+        tw = d.textlength(p['cat'], font=fc); ph = 52 if W > 500 else 34
+        d.rounded_rectangle((pad, pad, pad + tw + (44 if W > 500 else 26), pad + ph), radius=ph // 2, fill=(255, 255, 255))
+        d.text((pad + (22 if W > 500 else 13), pad + ph / 2), p['cat'], font=fc, fill=COL, anchor='lm')
+        em = emoji_img(150 if W > 500 else 90)
+        if em: im.paste(em, (W - pad - em.width, pad - 10 if W > 500 else pad + ph + 14), em)
+        f = font(fs)
+        title = p.get('thumb') or p['title'].split(',')[0]
+        tw_max = W - pad * 2 - (170 if (W > 500 and em) else 0)
+        lines = wrap(d, title, f, tw_max, maxl)
+        y = (pad + ph + 40) if W > 500 else (pad + ph + 120 if em else pad + ph + 30)
+        for ln in lines:
+            d.text((pad, y), ln, font=f, fill=(255, 255, 255)); y += int(fs * 1.32)
+        fb = font(26 if W > 500 else 18, False)
+        bx = pad
+        if logo:
+            ls = 48 if W > 500 else 30; lg = logo.resize((ls, ls), Image.LANCZOS)
+            m = Image.new('L', (ls, ls), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ls, ls), radius=ls // 4, fill=255)
+            im.paste(lg, (pad, H - pad - ls), m); bx = pad + ls + 12
+            d.text((bx, H - pad - ls / 2), '마트찍싸 매거진 · zzicssa.com', font=fb, fill=(255, 255, 255), anchor='lm')
+        else:
+            d.text((pad, H - pad - 20), '마트찍싸 매거진 · zzicssa.com', font=fb, fill=(255, 255, 255), anchor='lm')
+        im.save(os.path.join(out, name), optimize=True)
+    return True
+
+THUMB = {p['slug']: make_thumbs(p) for p in posts}
+def timg(p, small=False):
+    return f'/magazine/{p["slug"]}/{"thumb-s" if small else "thumb"}.png' if THUMB.get(p['slug']) else ('/og-image.png' if not small else '')
+
 CSS = """*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#F2F4F6;color:#191F28;line-height:1.7;word-break:keep-all}
 a{color:inherit}.w{max-width:680px;margin:0 auto}.disc{background:#F9FAFB;color:#8B95A1;font-size:12px;text-align:center;padding:8px 16px;line-height:1.5}
 header{background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid #F2F4F6}header .w{display:flex;align-items:center;justify-content:space-between;padding:10px 20px}
@@ -37,12 +117,12 @@ p{margin:0 0 16px;font-size:16px}h2{font-size:21px;line-height:1.4;margin:38px 0
 .rel h3{font-size:17px;margin:36px 0 6px}.list a{display:flex;gap:14px;align-items:center;text-decoration:none;padding:16px 0;border-bottom:1px solid #F2F4F6}.list i{flex:none;font-style:normal;font-size:30px;width:64px;height:64px;border-radius:16px;background:#F2F4F6;display:grid;place-items:center}
 .list b{display:block;font-size:16px;line-height:1.4}.list small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:#8B95A1}.list em{font-style:normal;font-size:12px;color:#B0B8C1}
 .tags{margin:26px 0 0;font-size:13px;color:#8B95A1}footer{text-align:center;font-size:12px;color:#8B95A1;padding:24px 20px 40px;line-height:1.6}
-.faq b{display:block;margin-top:14px}.cd{font-size:14px;color:#4E5968;margin:-4px 0 12px}.cd b{color:#191F28;letter-spacing:.5px}.tags{line-height:2}.tags span{display:inline-block;background:#F2F4F6;color:#4E5968;border-radius:999px;padding:2px 10px;margin:0 4px 4px 0}"""
+.faq b{display:block;margin-top:14px}.hero{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 22px}.list img.th{flex:none;width:64px;height:64px;border-radius:16px;object-fit:cover}.pi:empty{display:none}.pi{margin:0 0 10px}.pi a{display:flex;gap:14px;align-items:center;text-decoration:none;background:#F9FAFB;border-radius:16px;padding:12px}.pi img{flex:none;width:96px;height:96px;object-fit:contain;background:#fff;border-radius:12px}.pi small{display:block;font-size:12px;color:#8B95A1}.pi b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;font-weight:600}.pi em{font-style:normal;font-weight:800;font-size:16px}.cd{font-size:14px;color:#4E5968;margin:-4px 0 12px}.cd b{color:#191F28;letter-spacing:.5px}.tags{line-height:2}.tags span{display:inline-block;background:#F2F4F6;color:#4E5968;border-radius:999px;padding:2px 10px;margin:0 4px 4px 0}"""
 
-def head(title, desc, url, extra=''):
+def head(title, desc, url, extra='', img='/og-image.png'):
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="마트찍싸"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og-image.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="마트찍싸"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}{img}">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="마트찍싸 매거진" href="{SITE}/magazine/rss.xml">{extra}<style>{CSS}</style></head><body>
 <div class="disc">이 글의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
@@ -50,24 +130,27 @@ def head(title, desc, url, extra=''):
 
 FOOT = f"""</main><footer>© 마트찍싸 · <a href="/">zzicssa.com</a> · <a href="/magazine/">매거진</a><br>가격과 행사는 매장·시기에 따라 달라질 수 있어요.</footer></div>
 <script>document.addEventListener('click',function(ev){{var a=ev.target.closest('a[data-q]');if(!a)return;ev.preventDefault();var w=window.open('about:blank','_blank');var go=function(u){{if(w&&!w.closed)w.location.href=u;else location.href=u;}};var t=setTimeout(function(){{go(a.href)}},3500);
-fetch('{AI_URL}',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{kind:'link',q:a.dataset.q}})}}).then(function(r){{return r.json()}}).then(function(d){{clearTimeout(t);go(d&&d.url||a.href)}}).catch(function(){{clearTimeout(t);go(a.href)}});}});</script></body></html>"""
+fetch('{AI_URL}',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{kind:'link',q:a.dataset.q}})}}).then(function(r){{return r.json()}}).then(function(d){{clearTimeout(t);go(d&&d.url||a.href)}}).catch(function(){{clearTimeout(t);go(a.href)}});}});(function(){{var els=[].slice.call(document.querySelectorAll('.pi[data-pq]'));if(!els.length||!window.fetch)return;var esc=function(s){{return String(s||'').replace(/[&<>"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]}})}};
+var load=function(el){{fetch('{AI_URL}',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{kind:'img',q:el.dataset.pq}})}}).then(function(r){{return r.ok?r.json():null}}).then(function(d){{if(!d||!d.img)return;el.innerHTML='<a href="'+esc(d.url)+'" target="_blank" rel="sponsored nofollow noopener"><img src="'+esc(d.img)+'" alt="'+esc(d.name)+'" loading="lazy" referrerpolicy="no-referrer"><span><small>쿠팡 판매 상품</small><b>'+esc(d.name)+'</b>'+(d.price?'<em>'+Number(d.price).toLocaleString()+'원</em>':'')+'</span></a>';}}).catch(function(){{}});}};
+if('IntersectionObserver' in window){{var io=new IntersectionObserver(function(es){{es.forEach(function(x){{if(x.isIntersecting){{io.unobserve(x.target);load(x.target);}}}})}},{{rootMargin:'300px'}});els.forEach(function(el){{io.observe(el)}});}}else els.forEach(load);}})();</script></body></html>"""
 
 def kdate(d): y, m, dd = d.split('-'); return f'{y}.{m}.{dd}'
 
 def listing(ps):
-    return '<div class="list">' + ''.join(f'<a href="/magazine/{p["slug"]}/"><i>{e(p["emoji"])}</i><span><b>{e(p["title"])}</b><small>{e(p["desc"])}</small><em>{kdate(p["date"])} · {e(p["cat"])}</em></span></a>' for p in ps) + '</div>'
+    return '<div class="list">' + ''.join(f'<a href="/magazine/{p["slug"]}/">' + (f'<img class="th" src="{timg(p, True)}" alt="{e(p["title"])}" loading="lazy" width="64" height="64">' if timg(p, True) else f'<i>{e(p["emoji"])}</i>') + f'<span><b>{e(p["title"])}</b><small>{e(p["desc"])}</small><em>{kdate(p["date"])} · {e(p["cat"])}</em></span></a>' for p in ps) + '</div>'
 
 for p in posts:
     url = f'{SITE}/magazine/{p["slug"]}/'
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": p['title'], "description": p['desc'], "datePublished": p['date'], "dateModified": p['updated'],
-         "image": f'{SITE}/og-image.png', "mainEntityOfPage": url, "author": {"@type": "Organization", "name": "마트찍싸"},
+         "image": SITE + timg(p), "mainEntityOfPage": url, "author": {"@type": "Organization", "name": "마트찍싸"},
          "publisher": {"@type": "Organization", "name": "마트찍싸", "logo": {"@type": "ImageObject", "url": f'{SITE}/icon-512.png'}}},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "매거진", "item": f'{SITE}/magazine/'}, {"@type": "ListItem", "position": 2, "name": p['title'], "item": url}]}]}
     if p.get('faq'):
         ld['@graph'].append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f['q'], "acceptedAnswer": {"@type": "Answer", "text": f['a']}} for f in p['faq']]})
-    b = [head(f'{p["title"]} | 마트찍싸 매거진', p['desc'], url, f'<meta name="keywords" content="{e(",".join(p["tags"]))}"><meta property="article:published_time" content="{p["date"]}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')]
+    b = [head(f'{p["title"]} | 마트찍싸 매거진', p['desc'], url, img=timg(p), extra=f'<meta name="keywords" content="{e(",".join(p["tags"]))}"><meta property="article:published_time" content="{p["date"]}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')]
     b.append(f'<p class="bc"><a href="/magazine/">매거진</a> · {e(p["cat"])}</p><h1>{e(p["title"])}</h1><p class="meta">{kdate(p["date"])} 업로드{" · " + kdate(p["updated"]) + " 수정" if p["updated"] != p["date"] else ""} · 마트찍싸</p>')
+    if THUMB.get(p['slug']): b.append(f'<img class="hero" src="{timg(p)}" alt="{e(p["title"])}" width="1200" height="630">')
     if p.get('summary'):
         b.append('<div class="sum"><b>3줄 요약</b><ul>' + ''.join(f'<li>{e(s)}</li>' for s in p['summary']) + '</ul></div>')
     for para in p.get('intro', []): b.append(f'<p>{e(para)}</p>')
@@ -81,6 +164,7 @@ for p in posts:
             if para: b.append(f'<p>{e(para)}</p>')
         if it.get('tip'): b.append(f'<p class="tip">💡 {e(it["tip"])}</p>')
         q = it.get('q') or it['name']
+        b.append(f'<div class="pi" data-pq="{e(q)}"></div>')
         b.append(f'<a class="cp" href="https://www.coupang.com/np/search?q={urllib.parse.quote(q)}" data-q="{e(q)}" target="_blank" rel="sponsored nofollow noopener">쿠팡 가격 비교하기 ›</a></section>')
     for para in p.get('outro', []): b.append(f'<p style="margin-top:30px">{e(para)}</p>')
     if p.get('faq'):
