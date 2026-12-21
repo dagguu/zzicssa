@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-21",
  "note": "매장 가격표(사용자 촬영) + 공개 행사 정보. 매주 업데이트",
  "items": [
   {
@@ -12,141 +12,6 @@
   },
   {
    "store": "코스트코",
-   "name": "트라이엄프 팬티 스타킹 3매 M-L",
-   "reg": 12990,
-   "fin": 7990,
-   "period": "2026/11/23~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "나이키 선글라스",
-   "reg": 124900,
-   "fin": 79900,
-   "period": "2026/12/03~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "1865 셀렉티드 빈야드 유니크 까베르네 소비뇽 750ML",
-   "reg": 45990,
-   "fin": 29990,
-   "period": "2026/11/23~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "폰 불 리슬링 트로켄 750ML",
-   "reg": 29990,
-   "fin": 19990,
-   "period": "2026/11/24~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 LED 우든 아이콘 2개 / 1세트",
-   "reg": 28990,
-   "fin": 11990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 산타와 핫초코 2개 / 1세트",
-   "reg": 34990,
-   "fin": 14990,
-   "period": "2026/12/14~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 프리즘 별 눈송이 높이 1.2M",
-   "reg": 119990,
-   "fin": 59990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 멜로디 눈오는마을 높이 47CM",
-   "reg": 169990,
-   "fin": 89990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 LED 캔디 케인 높이 1.8M",
-   "reg": 319990,
-   "fin": 169990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "커클랜드 선물 포장용 리본 길이 45.7M",
-   "reg": 12990,
-   "fin": 6990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 LED 우든 아치형 어드벤트 캘린더",
-   "reg": 44990,
-   "fin": 24990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 기프트 샵 높이 27CM",
-   "reg": 45990,
-   "fin": 25990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 강아지 모형 높이 65CM",
-   "reg": 66990,
-   "fin": 39990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 트리용 오너먼트 80개 / 1세트",
-   "reg": 49990,
-   "fin": 29990,
-   "period": "2026/12/12~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "BELGIOIOSO 모짜렐라 슬라이스 907G",
-   "reg": 15490,
-   "fin": 12490,
-   "period": "2026/12/07~2026/12/20",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
    "name": "커클랜드 아이스크림 바 91.6ML X 18개",
    "reg": 18990,
    "fin": 15490,
@@ -156,30 +21,255 @@
   },
   {
    "store": "코스트코",
-   "name": "삼진어묵 정통야채사각 960G",
-   "reg": 8490,
-   "fin": 6790,
-   "period": "2026/12/07~2026/12/20",
+   "name": "크리스마스 장식 프리즘 별 눈송이 높이 1.2M",
+   "reg": 119990,
+   "fin": 49990,
+   "period": "2026/12/16~2026/12/27",
    "src": "행사 정보",
    "url": "https://www.cocodalin.com/"
   },
   {
    "store": "코스트코",
-   "name": "오마뎅 꼬치어묵 & 물떡 1,080G",
-   "reg": 14990,
-   "fin": 12990,
-   "period": "2026/12/07~2026/12/20",
+   "name": "크리스마스 장식 멜로디 눈오는마을 높이 47CM",
+   "reg": 169990,
+   "fin": 79990,
+   "period": "2026/12/16~2026/12/27",
    "src": "행사 정보",
    "url": "https://www.cocodalin.com/"
   },
   {
    "store": "코스트코",
-   "name": "자연을 품은 동물복지인증구운란 30개 1050G",
+   "name": "커클랜드 플리스 후디 XS-L (US 사이즈)",
+   "reg": 31990,
+   "fin": 19990,
+   "period": "2026/12/10~2027/01/10",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/"
+  },
+  {
+   "store": "코스트코",
+   "name": "호텔 그랜드 화이트 다운이불 퀸 200X230CM",
+   "reg": 169970,
+   "fin": 109970,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/"
+  },
+  {
+   "store": "코스트코",
+   "name": "GENERAL MILLS 후르츠거셔스젤리 1000G (40G X 25)",
+   "reg": 10990,
+   "fin": 6990,
+   "period": "2026/12/07~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/"
+  },
+  {
+   "store": "코스트코",
+   "name": "BACARDI 슈페리어 럼 1L",
+   "reg": 27390,
+   "fin": 19990,
+   "period": "2026/12/01~2027/01/04",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/"
+  },
+  {
+   "store": "코스트코",
+   "name": "사옹원부침명장 해물파전 130G X 10장",
+   "reg": 17490,
+   "fin": 14990,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/"
+  },
+  {
+   "store": "코스트코",
+   "name": "삼진어묵 정통어묵탕모듬 1188G",
    "reg": 12990,
-   "fin": 10390,
-   "period": "2026/12/09~2026/12/20",
+   "fin": 10590,
+   "period": "2026/12/14~2026/12/27",
    "src": "행사 정보",
    "url": "https://www.cocodalin.com/"
+  },
+  {
+   "store": "코스트코",
+   "name": "PAULANER 밀맥주 500ML X 8캔",
+   "reg": 14990,
+   "fin": 12490,
+   "period": "2026/12/07~2026/12/28",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/"
+  },
+  {
+   "store": "코스트코",
+   "name": "김화농협 오대쌀 10KG (등급: 상)",
+   "reg": 39990,
+   "fin": 36990,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/discount"
+  },
+  {
+   "store": "코스트코",
+   "name": "감말랭이 800G (국내산)",
+   "reg": 14890,
+   "fin": 12490,
+   "period": "2026/12/17~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/discount"
+  },
+  {
+   "store": "코스트코",
+   "name": "과메기 1PACK (원양산)",
+   "reg": 27990,
+   "fin": 22390,
+   "period": "2026/12/17~2026/12/23",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/discount"
+  },
+  {
+   "store": "코스트코",
+   "name": "타이벡 밀감 2.5KG (국내산)",
+   "reg": 15490,
+   "fin": 12990,
+   "period": "2026/12/17~2026/12/23",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/discount"
+  },
+  {
+   "store": "코스트코",
+   "name": "포크립 프랑스산 (KG당)",
+   "reg": 30990,
+   "fin": 25990,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/discount"
+  },
+  {
+   "store": "코스트코",
+   "name": "HEINZ 굿마요네즈 500ML X 3",
+   "reg": 13990,
+   "fin": 10990,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "AVOPACIFIC 엑스트라버진 아보카도오일 1L",
+   "reg": 29990,
+   "fin": 22990,
+   "period": "2026/12/12~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "마이노멀 두부면 130G X 12",
+   "reg": 19990,
+   "fin": 15990,
+   "period": "2026/12/07~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "TROPICAL MARIA 망고 청크 2.27KG",
+   "reg": 13990,
+   "fin": 10990,
+   "period": "2026/12/10~2026/12/24",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "트레비 탄산수 레몬향 300ML X 30",
+   "reg": 12990,
+   "fin": 9990,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "애슐리 바비큐 폭립 800G X 2 + 50G X 2",
+   "reg": 37990,
+   "fin": 32990,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "HEINZ 토마토케찹 460 X 8",
+   "reg": 17490,
+   "fin": 13990,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "HEINEKEN 캔맥주 500ML X 8캔",
+   "reg": 15990,
+   "fin": 12690,
+   "period": "2026/12/01~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "CASS 캔맥주 375ML X 20캔",
+   "reg": 25890,
+   "fin": 23890,
+   "period": "2026/11/30~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "나가타니엔 후리카케 10팩",
+   "reg": 18990,
+   "fin": 15190,
+   "period": "2026/12/16~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "고삼농협 한우곰탕 330ML X 8",
+   "reg": 19790,
+   "fin": 16790,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "퀸즈테이블 통살바삭유린기 1.15KG",
+   "reg": 16990,
+   "fin": 13990,
+   "period": "2026/12/11~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "BBQ 닭강정 1.2KG",
+   "reg": 16990,
+   "fin": 13990,
+   "period": "2026/12/14~2026/12/25",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
+  },
+  {
+   "store": "코스트코",
+   "name": "하림 자연실록 스파이시닭가슴살 1.2KG",
+   "reg": 14990,
+   "fin": 12490,
+   "period": "2026/12/14~2026/12/27",
+   "src": "행사 정보",
+   "url": "https://www.cocodalin.com/popular"
   }
  ]
 }
