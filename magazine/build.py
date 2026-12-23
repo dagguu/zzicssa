@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """마트찍싸 매거진 빌드: magazine/posts/*.json → 정적 HTML + posts.json + rss.xml + sitemap.xml
 사용: python3 magazine/build.py  (저장소 루트에서)"""
-import json, glob, os, html, datetime, urllib.parse
+import re, json, glob, os, html, datetime, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAG = os.path.join(ROOT, 'magazine')
 SITE = 'https://zzicssa.com'
@@ -112,7 +112,7 @@ h1{font-size:26px;line-height:1.35;margin:0 0 10px;letter-spacing:-.5px}.meta{fo
 p{margin:0 0 16px;font-size:16px}h2{font-size:21px;line-height:1.4;margin:38px 0 12px;letter-spacing:-.3px}h2 .n{color:#3182F6;margin-right:6px}
 .it{border-top:1px solid #F2F4F6;padding-top:6px}.tip{background:#F9FAFB;border-radius:14px;padding:12px 16px;font-size:15px;color:#4E5968;margin:0 0 14px}
 .dl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.dl span{background:#FFF0F1;color:#D22030;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700}.dl s{color:#8B95A1;font-weight:400;margin-right:4px}
-.cp{display:flex;align-items:center;justify-content:center;gap:6px;background:#3182F6;color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:14px;border-radius:14px;margin:4px 0 8px}
+.pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;background:#F2F8FF;border-radius:14px;padding:12px 16px;margin:0 0 14px}.pr small{font-size:13px;color:#4E5968}.pr b{font-size:22px;font-weight:800;color:#3182F6;letter-spacing:-.3px}.pr i{font-style:normal;font-size:14px;font-weight:700;color:#1B64DA}.cp{display:flex;align-items:center;justify-content:center;gap:6px;background:#3182F6;color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:14px;border-radius:14px;margin:4px 0 8px}
 .cta{display:block;text-decoration:none;background:#191F28;color:#fff;border-radius:20px;padding:20px;margin:40px 0 10px}.cta b{display:block;font-size:18px}.cta span{font-size:14px;opacity:.8}
 .rel h3{font-size:17px;margin:36px 0 6px}.list a{display:flex;gap:14px;align-items:center;text-decoration:none;padding:16px 0;border-bottom:1px solid #F2F4F6}.list i{flex:none;font-style:normal;font-size:30px;width:64px;height:64px;border-radius:16px;background:#F2F4F6;display:grid;place-items:center}
 .list b{display:block;font-size:16px;line-height:1.4}.list small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:#8B95A1}.list em{font-style:normal;font-size:12px;color:#B0B8C1}
@@ -157,6 +157,10 @@ for p in posts:
     for i, it in enumerate(p['items'], 1):
         b.append(f'<section class="it"><h2><span class="n">{i}.</span>{e(it["name"])}</h2>')
         if it.get('code'): b.append(f'<p class="cd">코스트코 상품번호 <b>{e(it["code"])}</b></p>')
+        txt = ' '.join(it['point']) if isinstance(it.get('point'), list) else it.get('point', '')
+        pm = re.search(r'온라인몰 (?:가격(?:은|이)?|기준) ?([0-9,]+원)', txt)
+        um = re.search(r'((?:100g|1L|1개|1롤|1매)당 (?:약 )?[0-9,]+원)', txt)
+        if pm: b.append(f'<div class="pr"><small>코스트코 온라인몰 가격</small><b>{pm.group(1)}</b>' + (f'<i>{um.group(1)}</i>' if um else '') + '</div>')
         d = it.get('deal')
         if d:
             b.append(f'<div class="dl"><span><s>{won(d["reg"])}</s>{won(d["fin"])}</span><span style="background:#F2F4F6;color:#4E5968">{e(d["period"])}</span>{"<span style=\"background:#F2F4F6;color:#4E5968\">" + e(d["src"]) + "</span>" if d.get("src") else ""}</div>')
