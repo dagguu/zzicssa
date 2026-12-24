@@ -176,6 +176,7 @@ nav .navCam .nc{position:absolute;top:-18px;left:50%;transform:translateX(-50%);
 .spop .pr .k b{color:#F04452}.spop .pr .k em{font-style:normal;font-size:12px;color:var(--mute)}
 .spop .vl{margin:-4px 0 14px;font-size:14px;font-weight:700;color:var(--blueText)}
 .spop .go{display:block;width:100%;height:56px;border:0;border-radius:16px;background:var(--btn);color:var(--onBtn);font-size:17px;font-weight:800;cursor:pointer}
+.spop .re{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;height:52px;border-radius:16px;background:var(--soft,#E8F3FF);color:var(--blueText);font-size:16px;font-weight:800;cursor:pointer;box-sizing:border-box}.spop .re input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .spop .x{display:block;width:100%;margin-top:8px;height:44px;border:0;border-radius:14px;background:var(--bg);color:var(--sub);font-size:14px;font-weight:700;cursor:pointer}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
@@ -341,7 +342,7 @@ nav button[hidden]{display:none}
 </section>
 
 <button type="button" class="rptlink" id="rptOpen">잘못된 정보 신고하기 ›</button>
-<dialog id="scanPop" class="spop" aria-labelledby="spT"><div id="spBody"></div><button class="go" id="spGo" type="button">쿠팡에서 제품 찾기</button><button class="x" id="spX" type="button">닫기 · 자세히 보기</button></dialog>
+<dialog id="scanPop" class="spop" aria-labelledby="spT"><div id="spBody"></div><button class="go" id="spGo" type="button">쿠팡에서 제품 찾기</button><label class="re" id="spRe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>다시 찍기<input type="file" id="camRe" accept="image/*" capture="environment"></label><button class="x" id="spX" type="button">닫기 · 자세히 보기</button></dialog>
 <dialog id="introDlg" class="intro" aria-labelledby="introT"><div class="ilogo" aria-hidden="true">ㅉㅆ</div><h2 id="introT">가격표만 찍으면<br>어디가 더 싼지 알려드려요</h2>
 <figure class="iex"><img src="ex-tag.jpg" alt="코스트코 가격표 예시: 크리넥스 보습소프트 미용티슈 18,790원" width="720" height="467"><figcaption>이런 가격표를 찍으면 돼요</figcaption></figure>
 <ol class="isteps"><li><span>1</span><div><b>가격표나 택을 찍어요</b></div></li><li><span>2</span><div><b>AI가 읽고 쿠팡에서 찾아요</b></div></li><li><span>3</span><div><b>어디가 더 싼지 바로 보여줘요</b></div></li></ol>
@@ -851,7 +852,7 @@ if(o.name||o.price){done();vmsg('글자를 읽었어요','아래 내용이 맞�
 if(!online()){vmsg('인터넷이 안 터지는 위치예요','사진만 찍고 위치를 옮겨서 다시 확인하세요');if(!pid)offerPend(f,code);return;}
 if(code){vmsg('바코드를 읽었어요','검색창에 번호를 넣었어요. 아래 결과를 확인하세요');$('results').scrollIntoView({behavior:'smooth',block:'center'});return;}
 vmsg('AI가 가격표를 못 읽었어요',aiErr||'아래에 상품명과 가격을 넣으면 바로 비교해 드려요');showManual();}
-$('cam').addEventListener('change',onPick);$('camNav').addEventListener('change',e=>{cur=null;show('home');onPick(e);});$('album').addEventListener('change',onPick);
+$('cam').addEventListener('change',onPick);$('camNav').addEventListener('change',e=>{cur=null;show('home');onPick(e);});$('camRe').addEventListener('change',e=>{popOn=false;const d=$('scanPop');if(d&&d.open)d.close();onPick(e);});$('album').addEventListener('change',onPick);
 const inFrame=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
 loadMag();
 const liveOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext&&!inFrame;
@@ -884,7 +885,7 @@ $('rptDlg').close();$('rptText').value='';toast('신고가 접수됐어요. 확�
 const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);};
 (()=>{const today=new Date().toLocaleDateString('sv');let skip=false;try{skip=localStorage.getItem('coco-intro-skip')===today;}catch(e){}const d=$('introDlg');const lg=document.querySelector('.logo i');if(lg){const w=document.createElement('div');w.className='logo';w.style.cssText='display:flex;justify-content:center;margin:6px 0 22px;transform:scale(1.45)';w.appendChild(lg.cloneNode(true));d.querySelector('.ilogo').replaceWith(w);}
 $('introGo').onclick=()=>d.close();$('introToday').onclick=()=>{try{localStorage.setItem('coco-intro-skip',today);}catch(e){}d.close();};d.addEventListener('click',e=>{if(e.target===d)d.close();});if(!skip&&d.showModal)setTimeout(()=>d.showModal(),300);})();
-const APP_V='1798085042';
+const APP_V='1798085270';
 const checkV=()=>{if(inFrame||!/zzicssa\.com$/.test(location.hostname))return;fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==APP_V&&sessionStorage.getItem('zv')!==v){try{sessionStorage.setItem('zv',v);}catch(e){}location.replace('/?v='+v);}}).catch(()=>{});};
 checkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV();});
 addEventListener('online',renderStatus);addEventListener('offline',renderStatus);
