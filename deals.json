@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-28",
  "note": "매장 가격표(사용자 촬영) + 공개 행사 정보. 매주 업데이트",
  "items": [
   {
@@ -12,55 +12,10 @@
   },
   {
    "store": "코스트코",
-   "name": "커클랜드 아이스크림 바 91.6ML X 18개",
-   "reg": 18990,
-   "fin": 15490,
-   "period": "2026/12/07~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 프리즘 별 눈송이 높이 1.2M",
-   "reg": 119990,
-   "fin": 49990,
-   "period": "2026/12/16~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "크리스마스 장식 멜로디 눈오는마을 높이 47CM",
-   "reg": 169990,
-   "fin": 79990,
-   "period": "2026/12/16~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
    "name": "커클랜드 플리스 후디 XS-L (US 사이즈)",
    "reg": 31990,
    "fin": 19990,
    "period": "2026/12/10~2027/01/10",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "호텔 그랜드 화이트 다운이불 퀸 200X230CM",
-   "reg": 169970,
-   "fin": 109970,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "GENERAL MILLS 후르츠거셔스젤리 1000G (40G X 25)",
-   "reg": 10990,
-   "fin": 6990,
-   "period": "2026/12/07~2026/12/27",
    "src": "행사 정보",
    "url": "https://www.cocodalin.com/"
   },
@@ -75,138 +30,12 @@
   },
   {
    "store": "코스트코",
-   "name": "사옹원부침명장 해물파전 130G X 10장",
-   "reg": 17490,
-   "fin": 14990,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "삼진어묵 정통어묵탕모듬 1188G",
-   "reg": 12990,
-   "fin": 10590,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
    "name": "PAULANER 밀맥주 500ML X 8캔",
    "reg": 14990,
    "fin": 12490,
    "period": "2026/12/07~2026/12/28",
    "src": "행사 정보",
    "url": "https://www.cocodalin.com/"
-  },
-  {
-   "store": "코스트코",
-   "name": "김화농협 오대쌀 10KG (등급: 상)",
-   "reg": 39990,
-   "fin": 36990,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/discount"
-  },
-  {
-   "store": "코스트코",
-   "name": "감말랭이 800G (국내산)",
-   "reg": 14890,
-   "fin": 12490,
-   "period": "2026/12/17~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/discount"
-  },
-  {
-   "store": "코스트코",
-   "name": "과메기 1PACK (원양산)",
-   "reg": 27990,
-   "fin": 22390,
-   "period": "2026/12/17~2026/12/23",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/discount"
-  },
-  {
-   "store": "코스트코",
-   "name": "타이벡 밀감 2.5KG (국내산)",
-   "reg": 15490,
-   "fin": 12990,
-   "period": "2026/12/17~2026/12/23",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/discount"
-  },
-  {
-   "store": "코스트코",
-   "name": "포크립 프랑스산 (KG당)",
-   "reg": 30990,
-   "fin": 25990,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/discount"
-  },
-  {
-   "store": "코스트코",
-   "name": "HEINZ 굿마요네즈 500ML X 3",
-   "reg": 13990,
-   "fin": 10990,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
-  },
-  {
-   "store": "코스트코",
-   "name": "AVOPACIFIC 엑스트라버진 아보카도오일 1L",
-   "reg": 29990,
-   "fin": 22990,
-   "period": "2026/12/12~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
-  },
-  {
-   "store": "코스트코",
-   "name": "마이노멀 두부면 130G X 12",
-   "reg": 19990,
-   "fin": 15990,
-   "period": "2026/12/07~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
-  },
-  {
-   "store": "코스트코",
-   "name": "TROPICAL MARIA 망고 청크 2.27KG",
-   "reg": 13990,
-   "fin": 10990,
-   "period": "2026/12/10~2026/12/24",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
-  },
-  {
-   "store": "코스트코",
-   "name": "트레비 탄산수 레몬향 300ML X 30",
-   "reg": 12990,
-   "fin": 9990,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
-  },
-  {
-   "store": "코스트코",
-   "name": "애슐리 바비큐 폭립 800G X 2 + 50G X 2",
-   "reg": 37990,
-   "fin": 32990,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
-  },
-  {
-   "store": "코스트코",
-   "name": "HEINZ 토마토케찹 460 X 8",
-   "reg": 17490,
-   "fin": 13990,
-   "period": "2026/12/14~2026/12/27",
-   "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
   },
   {
    "store": "코스트코",
@@ -219,57 +48,228 @@
   },
   {
    "store": "코스트코",
-   "name": "CASS 캔맥주 375ML X 20캔",
-   "reg": 25890,
-   "fin": 23890,
-   "period": "2026/11/30~2026/12/27",
+   "name": "백설 참맛 소스 1.75L",
+   "reg": 5990,
+   "fin": 4990,
+   "period": "2026/12/28~2027/01/03",
    "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
+   "url": "https://weeklycoco.kr/hot-deals/"
   },
   {
    "store": "코스트코",
-   "name": "나가타니엔 후리카케 10팩",
+   "name": "HEINZ 화이트식초 5L",
+   "reg": 9990,
+   "fin": 7990,
+   "period": "2026/12/28~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "사옹원부침명장 바삭김치전 130G X 10장",
+   "reg": 13390,
+   "fin": 11390,
+   "period": "2026/12/28~2026/12/31",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "BBQ 윙봉아메리칸핫소스 1050G",
    "reg": 18990,
-   "fin": 15190,
-   "period": "2026/12/16~2026/12/27",
+   "fin": 15990,
+   "period": "2026/12/28~2027/01/03",
    "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
+   "url": "https://weeklycoco.kr/hot-deals/"
   },
   {
    "store": "코스트코",
-   "name": "고삼농협 한우곰탕 330ML X 8",
+   "name": "BBQ 윙봉파마산갈릭 1050G",
+   "reg": 18990,
+   "fin": 15990,
+   "period": "2026/12/28~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "타이거 레몬라들러 330ML X 8캔",
+   "reg": 10990,
+   "fin": 8990,
+   "period": "2026/12/28~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "필리터리비달 카레토 아이스와인 375ML",
+   "reg": 35990,
+   "fin": 28790,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "에밀리아나아말루나 유기농스파클링 브륏 750ML",
+   "reg": 18990,
+   "fin": 14990,
+   "period": "2026/12/28~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "생물가리비 원산지 : 국산 2KG",
+   "reg": 10990,
+   "fin": 8590,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "ELLE 아동드로즈 5매 65-85",
+   "reg": 18990,
+   "fin": 14990,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "익스트림 트리플 아르기닌 20ML X 40포",
+   "reg": 44990,
+   "fin": 34990,
+   "period": "2026/12/28~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "삼육케어 당밸런스 호두맛 200ML X 24",
+   "reg": 27990,
+   "fin": 21990,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "황성주 박사의 1일1프로틴 블랙 50G X 10개",
+   "reg": 19990,
+   "fin": 15990,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "사트바 무빙헤드 통가죽 슬라이딩 소파 3인",
+   "reg": 1649000,
+   "fin": 1259000,
+   "period": "2026/12/28~2027/01/10",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "페브리즈 섬유탈취제 세균냄새탈취 920ML X 2",
    "reg": 19790,
-   "fin": 16790,
-   "period": "2026/12/14~2026/12/27",
+   "fin": 14790,
+   "period": "2026/12/28~2027/01/03",
    "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
+   "url": "https://weeklycoco.kr/hot-deals/"
   },
   {
    "store": "코스트코",
-   "name": "퀸즈테이블 통살바삭유린기 1.15KG",
-   "reg": 16990,
-   "fin": 13990,
-   "period": "2026/12/11~2026/12/27",
+   "name": "타카쇼 야외용 라탄 의자2PK",
+   "reg": 74900,
+   "fin": 49900,
+   "period": "2026/12/28~2027/01/03",
    "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
+   "url": "https://weeklycoco.kr/hot-deals/"
   },
   {
    "store": "코스트코",
-   "name": "BBQ 닭강정 1.2KG",
-   "reg": 16990,
-   "fin": 13990,
-   "period": "2026/12/14~2026/12/25",
+   "name": "쿠쿠 하이라이트 히터 CHT-BEHFF600NW",
+   "reg": 99990,
+   "fin": 84990,
+   "period": "2026/12/28~2027/01/10",
    "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
+   "url": "https://weeklycoco.kr/hot-deals/"
   },
   {
    "store": "코스트코",
-   "name": "하림 자연실록 스파이시닭가슴살 1.2KG",
-   "reg": 14990,
-   "fin": 12490,
-   "period": "2026/12/14~2026/12/27",
+   "name": "타카쇼 유칼립투스 정원 의자",
+   "reg": 87900,
+   "fin": 59900,
+   "period": "2026/12/28~2027/01/03",
    "src": "행사 정보",
-   "url": "https://www.cocodalin.com/popular"
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "푸마 남성 스웨트 팬츠",
+   "reg": 28990,
+   "fin": 22990,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "이가자연면 해물 짬뽕수제비 224G X 6",
+   "reg": 13990,
+   "fin": 10990,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "사트바 프라임 통가죽 슬라이딩 소파 3인",
+   "reg": 1499000,
+   "fin": 1199000,
+   "period": "2026/12/28~2027/01/10",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "다우니 섬유스프레이 화이트 티 920ML X 2",
+   "reg": 19790,
+   "fin": 14790,
+   "period": "2026/12/28~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "LG 오브제 워시타워 세탁 25KG&건조 22KG, 네이처 그린 베이지",
+   "reg": 4199000,
+   "fin": 3299000,
+   "period": "2026/12/28~2027/01/17",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "사옹원 바삭 김치전 1.3KG X 2",
+   "reg": 29990,
+   "fin": 25990,
+   "period": "2026/12/28~2026/12/31",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
+  },
+  {
+   "store": "코스트코",
+   "name": "호텔그랜드 자카드 다운 얼터너티브 베개 2P",
+   "reg": 25490,
+   "fin": 19990,
+   "period": "2026/12/28~2027/01/03",
+   "src": "행사 정보",
+   "url": "https://weeklycoco.kr/hot-deals/"
   }
  ]
 }
